@@ -52,17 +52,17 @@ class TransformersLLM:
         import torch  # noqa: PLC0415
 
         messages = [{"role": "user", "content": prompt}]
-        input_ids = self._tokenizer.apply_chat_template(
+        prompt_text = self._tokenizer.apply_chat_template(
             messages,
+            tokenize=False,
             add_generation_prompt=True,
-            return_tensors="pt",
         )
-
-        input_length = input_ids.shape[1]
+        inputs = self._tokenizer(prompt_text, return_tensors="pt")
+        input_length = inputs["input_ids"].shape[1]
 
         with torch.no_grad():
             output_ids = self._model.generate(
-                input_ids,
+                **inputs,
                 max_new_tokens=200,
                 do_sample=True,
                 temperature=0.7,
