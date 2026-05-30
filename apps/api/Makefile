@@ -1,5 +1,6 @@
 .PHONY: setup run test clean
 
+PORT      ?= 8000
 VENV      := .venv
 PYTHON    := $(VENV)/bin/python
 PIP       := $(VENV)/bin/pip
@@ -13,7 +14,7 @@ setup:
 	$(PYTHON) -c "from app.db import init_db; init_db()" && echo "DB initialised at $(DB_FILE)"
 
 run:
-	$(UVICORN) app.main:app --reload --port 8000
+	$(UVICORN) app.main:app --reload --port $(PORT)
 
 test:
 	$(PYTEST) -q
