@@ -5,14 +5,14 @@ A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, t
 ## Quick start
 
 ```bash
-# 1. Install deps, initialise the DB, and pre-download the model (~700 MB, one-time)
+# 1. Install deps, initialise the DB, and pre-download the model (~3 GB, one-time)
 make setup
 
 # 2. Start the API (port 8000)
 make run
 ```
 
-The first `make setup` downloads **HuggingFaceTB/SmolLM2-360M-Instruct** (~700 MB) into
+The first `make setup` downloads **Qwen/Qwen2.5-1.5B-Instruct** (~3 GB) into
 `~/.cache/huggingface/`.  Subsequent runs reuse the cache — no re-download needed.
 
 ## Environment variables
@@ -20,7 +20,7 @@ The first `make setup` downloads **HuggingFaceTB/SmolLM2-360M-Instruct** (~700 M
 | Variable | Default | Description |
 |---|---|---|
 | `FAKE_LLM` | `0` | Set to `1` to use the deterministic stub (no model loaded) |
-| `LLM_MODEL_ID` | `HuggingFaceTB/SmolLM2-360M-Instruct` | HuggingFace model to load |
+| `LLM_MODEL_ID` | `Qwen/Qwen2.5-1.5B-Instruct` | HuggingFace model to load |
 | `SKIP_MODEL_DOWNLOAD` | `0` | Set to `1` in `make setup` to skip the warm-up download (useful for CI) |
 
 ## Using the fake LLM (no model download required)

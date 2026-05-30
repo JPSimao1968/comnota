@@ -9,7 +9,7 @@ FAKE_RESPONSE = (
     "(Set FAKE_LLM=0 and ensure the model is loaded to get real answers.)"
 )
 
-DEFAULT_MODEL_ID = "HuggingFaceTB/SmolLM2-360M-Instruct"
+DEFAULT_MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
 # Module-level singleton — loaded at most once per process.
 _llm: Optional["TransformersLLM"] = None
@@ -26,10 +26,10 @@ class TransformersLLM:
     """Local inference via HuggingFace transformers.
 
     Model is configured via the ``LLM_MODEL_ID`` env var (default:
-    ``HuggingFaceTB/SmolLM2-360M-Instruct``).
+    ``Qwen/Qwen2.5-1.5B-Instruct``).
 
     The first instantiation downloads and caches the model weights in
-    ``~/.cache/huggingface/`` (one-time ~700 MB download for the default).
+    ``~/.cache/huggingface/`` (one-time ~3 GB download for the default).
     Subsequent instantiations re-use the cache.
     """
 
@@ -65,8 +65,8 @@ class TransformersLLM:
                 **inputs,
                 max_new_tokens=200,
                 do_sample=True,
-                temperature=0.7,
-                top_p=0.9,
+                temperature=0.3,
+                top_p=0.95,
                 pad_token_id=self._tokenizer.eos_token_id,
             )
 

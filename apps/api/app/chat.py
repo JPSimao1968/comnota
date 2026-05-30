@@ -5,7 +5,12 @@ from app.llm import get_llm
 from app.retrieval import retrieve
 
 PROMPT_TEMPLATE = """\
-You are a helpful assistant. Answer the user's question using only the notes below.
+You are a precise assistant that answers questions strictly from a user's personal notes.
+
+Rules:
+- Only use the notes shown below. Do not use prior knowledge.
+- If the notes do not contain the answer, reply exactly: "I don't see that in your notes."
+- Quote short snippets when helpful. Keep the answer concise (1-3 sentences).
 
 Notes:
 {notes_section}
