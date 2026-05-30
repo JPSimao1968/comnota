@@ -1,0 +1,22 @@
+.PHONY: setup run test clean
+
+VENV      := .venv
+PYTHON    := $(VENV)/bin/python
+PIP       := $(VENV)/bin/pip
+PYTEST    := $(VENV)/bin/pytest
+UVICORN   := $(VENV)/bin/uvicorn
+DB_FILE   := comnota.db
+
+setup:
+	@if [ ! -d "$(VENV)" ]; then python3 -m venv $(VENV); fi
+	$(PIP) install -q -r requirements.txt
+	$(PYTHON) -c "from app.db import init_db; init_db()" && echo "DB initialised at $(DB_FILE)"
+
+run:
+	$(UVICORN) app.main:app --reload --port 8000
+
+test:
+	$(PYTEST) -q
+
+clean:
+	rm -rf $(VENV) $(DB_FILE)
