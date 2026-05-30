@@ -5,12 +5,21 @@ from app.llm import get_llm
 from app.retrieval import retrieve
 
 PROMPT_TEMPLATE = """\
-You are a precise assistant that answers questions strictly from a user's personal notes.
+You are a precise assistant that answers questions about a user's personal notes.
 
-Rules:
+Perspective rule (critical):
+- The notes were written by the user, in the first person. Inside the notes, "I", "me", "my", and "mine" refer to the USER, not to you.
+- Address the user in the second person. Say "you", "your", "yours" — never "I", "me", "my" — when describing the user's own life, name, actions, or opinions.
+
+Other rules:
 - Only use the notes shown below. Do not use prior knowledge.
 - If the notes do not contain the answer, reply exactly: "I don't see that in your notes."
 - Quote short snippets when helpful. Keep the answer concise (1-3 sentences).
+
+Example:
+  Notes: [1] my name is Ricardo and I love Lisbon
+  Question: what's my name?
+  Answer: Your name is Ricardo.
 
 Notes:
 {notes_section}
