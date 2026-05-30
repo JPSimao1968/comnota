@@ -1,2 +1,10 @@
 .DS_Store
 *.log
+
+# Python virtualenvs (per-app venvs are gitignored inside each app — also guard the root)
+.venv/
+venv/
+__pycache__/
+
+# Local SQLite databases
+*.db

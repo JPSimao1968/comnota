@@ -1,20 +1,31 @@
 # comnota
 
-A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, then ask questions — comnota retrieves relevant chunks via BM25 and answers using a local LLM (Ollama).
+A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, then ask questions — comnota retrieves relevant chunks via BM25 and answers using a local LLM running in-process via HuggingFace `transformers`.
 
 ## Quick start
 
 ```bash
-# 1. Install deps and initialise the DB
+# 1. Install deps, initialise the DB, and pre-download the model (~700 MB, one-time)
 make setup
 
 # 2. Start the API (port 8000)
 make run
 ```
 
-## Using the fake LLM (no Ollama required)
+The first `make setup` downloads **HuggingFaceTB/SmolLM2-360M-Instruct** (~700 MB) into
+`~/.cache/huggingface/`.  Subsequent runs reuse the cache — no re-download needed.
 
-Set `FAKE_LLM=1` to bypass Ollama entirely and get a deterministic stub response:
+## Environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `FAKE_LLM` | `0` | Set to `1` to use the deterministic stub (no model loaded) |
+| `LLM_MODEL_ID` | `HuggingFaceTB/SmolLM2-360M-Instruct` | HuggingFace model to load |
+| `SKIP_MODEL_DOWNLOAD` | `0` | Set to `1` in `make setup` to skip the warm-up download (useful for CI) |
+
+## Using the fake LLM (no model download required)
+
+Set `FAKE_LLM=1` to bypass the local model entirely and get a deterministic stub response:
 
 ```bash
 FAKE_LLM=1 make run
@@ -22,13 +33,18 @@ FAKE_LLM=1 make run
 
 Tests always use `FAKE_LLM=1` automatically via `conftest.py`.
 
-## Using a real LLM (Ollama)
+## CI / iterating without downloading the model
 
 ```bash
-# Install Ollama: https://ollama.com
-ollama serve            # start the daemon
-ollama pull llama3.2:1b # pull the model (~700 MB)
-make run                # then start comnota normally
+SKIP_MODEL_DOWNLOAD=1 make setup && make test
+```
+
+## Changing the model
+
+Override `LLM_MODEL_ID` to use a different instruction-tuned model (keep it ≤1 B params for fast CPU inference):
+
+```bash
+LLM_MODEL_ID=Qwen/Qwen2.5-0.5B-Instruct make run
 ```
 
 ## Running tests
@@ -68,7 +84,7 @@ curl localhost:8000/notes/1
 # Delete a note
 curl -X DELETE localhost:8000/notes/1
 
-# Chat (requires FAKE_LLM=1 or a running Ollama)
+# Chat (requires the model to be loaded, or set FAKE_LLM=1 for the stub)
 curl -s -X POST localhost:8000/chat \
   -H "Content-Type: application/json" \
   -d '{"question": "What are some Python tips?"}'

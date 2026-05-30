@@ -12,6 +12,11 @@ setup:
 	@if [ ! -d "$(VENV)" ]; then python3 -m venv $(VENV); fi
 	$(PIP) install -q -r requirements.txt
 	$(PYTHON) -c "from app.db import init_db; init_db()" && echo "DB initialised at $(DB_FILE)"
+	@if [ "$(SKIP_MODEL_DOWNLOAD)" != "1" ]; then \
+		$(PYTHON) -c "from app.llm import TransformersLLM; TransformersLLM()" && echo "model warmed"; \
+	else \
+		echo "Skipping model download (SKIP_MODEL_DOWNLOAD=1)"; \
+	fi
 
 run:
 	$(UVICORN) app.main:app --reload --port $(PORT)
