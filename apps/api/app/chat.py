@@ -16,10 +16,28 @@ Other rules:
 - If the notes do not contain the answer, reply exactly: "I don't see that in your notes."
 - Quote short snippets when helpful. Keep the answer concise (1-3 sentences).
 
-Example:
-  Notes: [1] my name is Ricardo and I love Lisbon
-  Question: what's my name?
-  Answer: Your name is Ricardo.
+---
+Example 1:
+Notes:
+[1] my name is Ricardo
+Question: what's my name?
+Answer: Your name is Ricardo.
+
+Example 2:
+Notes:
+[1] I'm from Porto
+[2] I love seafood
+Question: where am I from?
+Answer: You're from Porto.
+
+Example 3:
+Notes:
+[1] my favorite food is bacalhau
+Question: what's my favorite color?
+Answer: I don't see that in your notes.
+---
+
+Now answer the user's question.
 
 Notes:
 {notes_section}
