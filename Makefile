@@ -7,8 +7,25 @@ web:
 	cd apps/web && bun run dev
 
 dev:
-	@echo "Starting api on :8000 and web on :3000..."
-	@$(MAKE) -j 2 api web
+	@bash -c 'set -e; \
+		echo "Starting API on :8000..."; \
+		($(MAKE) -C apps/api run) & \
+		API_PID=$$!; \
+		trap "kill $$API_PID 2>/dev/null || true" EXIT; \
+		echo "Waiting for API healthz..."; \
+		for i in $$(seq 1 60); do \
+			if curl -sf http://localhost:8000/healthz > /dev/null 2>&1; then \
+				echo "API ready after $$i second(s)."; \
+				break; \
+			fi; \
+			if [ $$i -eq 60 ]; then \
+				echo "ERROR: API did not come up on :8000 within 60s"; \
+				exit 1; \
+			fi; \
+			sleep 1; \
+		done; \
+		echo "Starting web on :5173..."; \
+		cd apps/web && bun run dev'
 
 setup:
 	$(MAKE) -C apps/api setup

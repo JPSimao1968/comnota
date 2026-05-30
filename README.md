@@ -16,7 +16,8 @@ apps/
 # Install all dependencies (Python venv + bun packages) and pre-download the model
 make setup
 
-# Start both API (:8000) and web dev server (:3000) in parallel
+# Start API (:8000) and web dev server (:5173) in parallel
+# The API starts first; the web waits for the API healthz endpoint before launching
 make dev
 ```
 
