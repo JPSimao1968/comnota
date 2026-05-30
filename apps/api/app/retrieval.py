@@ -1,42 +1,61 @@
-"""BM25-based retrieval over all note chunks."""
+"""Sentence-transformer embedding-based retrieval over all note chunks."""
 from __future__ import annotations
 
-from rank_bm25 import BM25Okapi
+import os
+from typing import Optional
 
-from app import db
+from sentence_transformers import SentenceTransformer
+from sentence_transformers import util as st_util
+
+from app.notes import list_notes
 from app.chunker import split_into_chunks
 
+DEFAULT_EMBEDDING_MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-def _tokenize(text: str) -> list[str]:
-    return text.lower().split()
+# Module-level singleton — loaded at most once per process.
+_embedder: Optional[SentenceTransformer] = None
+
+
+def _get_embedder() -> SentenceTransformer:
+    """Return the cached SentenceTransformer singleton, loading it on first call."""
+    global _embedder
+    if _embedder is None:
+        model_id = os.environ.get("EMBEDDING_MODEL_ID", DEFAULT_EMBEDDING_MODEL_ID)
+        _embedder = SentenceTransformer(model_id)
+    return _embedder
 
 
 def retrieve(query: str, k: int = 3) -> list[tuple[int, str, float]]:
     """Return top-k (note_id, chunk, score) tuples for query.
 
-    Builds a BM25 index over all chunks from all notes at call time.
-    Returns an empty list if there are no notes.
+    Encodes all note chunks and the query using a sentence-transformer model,
+    computes cosine similarity, and returns results sorted descending by score.
+    Returns an empty list if there are no notes or no chunks.
     """
-    with db.get_connection() as conn:
-        rows = conn.execute("SELECT id, body FROM notes").fetchall()
+    notes = list_notes()
 
-    if not rows:
+    if not notes:
         return []
 
     index_entries: list[tuple[int, str]] = []  # (note_id, chunk)
-    for row in rows:
-        for chunk in split_into_chunks(row["body"]):
-            index_entries.append((row["id"], chunk))
+    for note in notes:
+        text = f"{note['title']}\n\n{note['body']}"
+        for chunk in split_into_chunks(text):
+            index_entries.append((note["id"], chunk))
 
     if not index_entries:
         return []
 
-    corpus = [_tokenize(chunk) for _, chunk in index_entries]
-    bm25 = BM25Okapi(corpus)
-    scores = bm25.get_scores(_tokenize(query))
+    embedder = _get_embedder()
+    chunks = [chunk for _, chunk in index_entries]
+
+    chunk_embeddings = embedder.encode(chunks, convert_to_tensor=True)
+    query_embedding = embedder.encode(query, convert_to_tensor=True)
+
+    scores = st_util.cos_sim(query_embedding, chunk_embeddings)[0]
 
     ranked = sorted(
-        zip(scores, index_entries),
+        zip(scores.tolist(), index_entries),
         key=lambda x: x[0],
         reverse=True,
     )

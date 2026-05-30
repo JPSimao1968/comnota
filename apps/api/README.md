@@ -1,6 +1,6 @@
 # comnota
 
-A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, then ask questions — comnota retrieves relevant chunks via BM25 and answers using a local LLM running in-process via HuggingFace `transformers`.
+A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, then ask questions — comnota retrieves relevant chunks via sentence-transformer embeddings (semantic similarity) and answers using a local LLM running in-process via HuggingFace `transformers`.
 
 ## Quick start
 
@@ -12,15 +12,20 @@ make setup
 make run
 ```
 
-The first `make setup` downloads **Qwen/Qwen2.5-1.5B-Instruct** (~3 GB) into
-`~/.cache/huggingface/`.  Subsequent runs reuse the cache — no re-download needed.
+The first `make setup` downloads two models into `~/.cache/huggingface/` (one-time):
+
+- **Qwen/Qwen2.5-1.5B-Instruct** (~3 GB) — the chat / answer LLM
+- **sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2** (~470 MB) — the embedding model used for semantic retrieval (supports Portuguese and English out of the box)
+
+Subsequent runs reuse the cache — no re-download needed.
 
 ## Environment variables
 
 | Variable | Default | Description |
 |---|---|---|
 | `FAKE_LLM` | `0` | Set to `1` to use the deterministic stub (no model loaded) |
-| `LLM_MODEL_ID` | `Qwen/Qwen2.5-1.5B-Instruct` | HuggingFace model to load |
+| `LLM_MODEL_ID` | `Qwen/Qwen2.5-1.5B-Instruct` | HuggingFace chat model to load |
+| `EMBEDDING_MODEL_ID` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Sentence-transformer model for semantic retrieval |
 | `SKIP_MODEL_DOWNLOAD` | `0` | Set to `1` in `make setup` to skip the warm-up download (useful for CI) |
 
 ## Using the fake LLM (no model download required)

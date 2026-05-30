@@ -13,7 +13,7 @@ setup:
 	$(PIP) install -q -r requirements.txt
 	$(PYTHON) -c "from app.db import init_db; init_db()" && echo "DB initialised at $(DB_FILE)"
 	@if [ "$(SKIP_MODEL_DOWNLOAD)" != "1" ]; then \
-		$(PYTHON) -c "from app.llm import TransformersLLM; TransformersLLM()" && echo "model warmed"; \
+		$(PYTHON) -c "from app.llm import TransformersLLM; from app.retrieval import _get_embedder; TransformersLLM(); _get_embedder()" && echo "models warmed"; \
 	else \
 		echo "Skipping model download (SKIP_MODEL_DOWNLOAD=1)"; \
 	fi
