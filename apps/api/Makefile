@@ -32,7 +32,7 @@ format-check:
 	uv run ruff format --check app tests
 	uv run ruff check app tests
 
-check: lint format-check typecheck test
+check: lint format-check typecheck
 
 clean:
 	rm -rf .venv $(DB_FILE) .pytest_cache __pycache__
