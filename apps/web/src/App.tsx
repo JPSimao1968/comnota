@@ -50,11 +50,11 @@ export default function App() {
   };
 
   const handleSampleClick = (text: string) => {
-    setInput(text);
+    handleSubmit(text);
   };
 
-  const handleSubmit = async () => {
-    const trimmed = input.trim();
+  const handleSubmit = async (textArg?: string) => {
+    const trimmed = (textArg ?? input).trim();
     if (!trimmed || loading) return;
 
     const userMsg: Message = { id: uid(), role: 'user', text: trimmed };

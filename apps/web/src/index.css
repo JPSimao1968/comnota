@@ -535,6 +535,8 @@ button {
   outline: none;
   max-height: 200px;
   overflow-y: auto;
+  min-height: 36px;
+  padding: 6px 0;
 }
 
 .composer-input::placeholder {
