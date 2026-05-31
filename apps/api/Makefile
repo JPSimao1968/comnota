@@ -1,4 +1,4 @@
-.PHONY: setup run test lint format typecheck clean
+.PHONY: setup run test lint format typecheck check clean
 
 PORT ?= 8000
 DB_FILE := comnota.db
@@ -27,6 +27,12 @@ format:
 
 typecheck:
 	uv run ty check app || uv run mypy app
+
+format-check:
+	uv run ruff format --check app tests
+	uv run ruff check app tests
+
+check: lint format-check typecheck test
 
 clean:
 	rm -rf .venv $(DB_FILE) .pytest_cache __pycache__

@@ -1,4 +1,4 @@
-.PHONY: api web dev setup clean doctor lint format typecheck
+.PHONY: api web dev setup clean doctor lint format typecheck check
 
 doctor:
 	@bash scripts/doctor.sh
@@ -45,6 +45,10 @@ format:
 typecheck:
 	$(MAKE) -C apps/api typecheck
 	cd apps/web && bun run typecheck
+
+check:
+	$(MAKE) -C apps/api check
+	cd apps/web && bun run check
 
 clean:
 	$(MAKE) -C apps/api clean

@@ -81,6 +81,7 @@ comnota/
 | `make lint` | Run ruff (Python) + ESLint (TS) |
 | `make format` | Run ruff format + Prettier |
 | `make typecheck` | Run ty (Python) + tsc --noEmit (TS) |
+| `make check` | Run all read-only checks: lint + format check + typecheck + tests. CI-friendly. |
 | `make clean` | Wipe `.venv`, `node_modules`, `dist`, SQLite db |
 
 ## API surface
