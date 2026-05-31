@@ -68,6 +68,7 @@ make test
 | GET | `/notes/{id}` | — | single note or 404 |
 | DELETE | `/notes/{id}` | — | 204 or 404 |
 | POST | `/chat` | `{"question": "..."}` | `{"answer": "...", "context_note_ids": [...]}` |
+| POST | `/chat/stream` | `{"question": "..."}` | SSE stream: `data: {"type":"context","context_note_ids":[...]}` → `data: {"type":"token","text":"..."}` (many) → `data: {"type":"done"}` |
 
 ### curl examples
 
@@ -91,6 +92,11 @@ curl -X DELETE localhost:8000/notes/1
 
 # Chat (requires the model to be loaded, or set FAKE_LLM=1 for the stub)
 curl -s -X POST localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What are some Python tips?"}'
+
+# Streaming chat (Server-Sent Events)
+curl -N -X POST localhost:8000/chat/stream \
   -H "Content-Type: application/json" \
   -d '{"question": "What are some Python tips?"}'
 ```
