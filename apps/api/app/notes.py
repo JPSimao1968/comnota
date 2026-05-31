@@ -1,4 +1,5 @@
 """CRUD operations for notes over SQLite."""
+
 from __future__ import annotations
 
 import datetime
@@ -33,18 +34,14 @@ def create_note(title: str, body: str) -> dict:
 def list_notes() -> list[dict]:
     """Return all notes, newest first."""
     with db.get_connection() as conn:
-        rows = conn.execute(
-            "SELECT * FROM notes ORDER BY created_at DESC"
-        ).fetchall()
+        rows = conn.execute("SELECT * FROM notes ORDER BY created_at DESC").fetchall()
     return [_row_to_dict(r) for r in rows]
 
 
 def get_note(note_id: int) -> dict | None:
     """Return a single note by ID, or None if not found."""
     with db.get_connection() as conn:
-        row = conn.execute(
-            "SELECT * FROM notes WHERE id = ?", (note_id,)
-        ).fetchone()
+        row = conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
     if row is None:
         return None
     return _row_to_dict(row)

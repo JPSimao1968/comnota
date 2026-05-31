@@ -1,4 +1,5 @@
 """Tag extraction from note bodies."""
+
 import re
 
 

@@ -13,7 +13,7 @@ Chat with your personal notes. Tiny FastAPI + React workshop app. Local embeddin
 ```bash
 git clone <repo-url> comnota
 cd comnota
-make setup    # runs `make doctor` (prereq check) first, then ~5 min: venv + bun install + downloads Qwen-1.5B (~3 GB) and embedding model (~470 MB)
+make setup    # runs `make doctor` first (auto-installs bun and uv if missing), then ~5 min: uv sync + bun install + downloads Qwen-1.5B (~3 GB) and embedding model (~470 MB)
 make dev      # API on :8000, web on :5173 (web waits for API healthz)
 ```
 
@@ -44,7 +44,7 @@ comnota/
 │   │   │   ├── llm.py             # TransformersLLM + FakeLLM (stream + sync)
 │   │   │   └── db.py              # SQLite schema + connection
 │   │   ├── tests/                 # pytest (FAKE_LLM forced via conftest)
-│   │   ├── requirements.txt
+│   │   ├── pyproject.toml         # uv project: deps + ruff + ty config
 │   │   └── Makefile
 │   └── web/                       # rsbuild + React + TypeScript frontend
 │       ├── src/
@@ -63,7 +63,9 @@ comnota/
 ## Stack
 
 - **Backend**: FastAPI, SQLite, HuggingFace `transformers` (Qwen2.5-1.5B-Instruct), `sentence-transformers` (multilingual MiniLM)
+- **Backend tooling**: uv (package manager), ruff (linter + formatter), ty (type checker)
 - **Frontend**: React 18, TypeScript, rsbuild, bun
+- **Frontend tooling**: ESLint (flat config, react + react-hooks plugins), Prettier
 - **Streaming**: Server-Sent Events on `POST /chat/stream`
 - **Embedding retrieval**: cosine similarity over all chunks, top-k for specific queries, all-notes for summarization
 
@@ -71,12 +73,15 @@ comnota/
 
 | Target | What it does |
 |---|---|
-| `make doctor` | Check prerequisites (auto-installs `bun`, attempts `python@3.11` on macOS via brew); reports with emoji |
-| `make setup` | Create Python venv, install bun packages, warm both models |
+| `make doctor` | Check prerequisites (auto-installs `bun` and `uv`, attempts `python@3.11` on macOS via brew); reports with emoji |
+| `make setup` | `uv sync` Python deps, install bun packages, warm both models |
 | `make dev`   | Start API on :8000, wait for `/healthz`, then start web on :5173 |
 | `make api`   | API only |
 | `make web`   | Web only |
-| `make clean` | Wipe venv, `node_modules`, `dist`, SQLite db |
+| `make lint` | Run ruff (Python) + ESLint (TS) |
+| `make format` | Run ruff format + Prettier |
+| `make typecheck` | Run ty (Python) + tsc --noEmit (TS) |
+| `make clean` | Wipe `.venv`, `node_modules`, `dist`, SQLite db |
 
 ## API surface
 

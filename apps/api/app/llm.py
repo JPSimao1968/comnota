@@ -1,9 +1,10 @@
 """LLM abstraction: TransformersLLM and FakeLLM, selected via FAKE_LLM env var."""
+
 from __future__ import annotations
 
 import os
 import time
-from typing import Iterator, Optional
+from collections.abc import Iterator
 
 FAKE_RESPONSE = (
     "[FakeLLM] Based on the provided notes, here is a deterministic placeholder answer. "
@@ -13,7 +14,7 @@ FAKE_RESPONSE = (
 DEFAULT_MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
 # Module-level singleton — loaded at most once per process.
-_llm: Optional["TransformersLLM"] = None
+_llm: TransformersLLM | None = None
 
 
 class FakeLLM:
@@ -47,7 +48,7 @@ class TransformersLLM:
     """
 
     def __init__(self) -> None:
-        from transformers import AutoTokenizer, AutoModelForCausalLM  # noqa: PLC0415
+        from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
 
         model_id = os.environ.get("LLM_MODEL_ID", DEFAULT_MODEL_ID)
         self._model_id = model_id
@@ -90,6 +91,7 @@ class TransformersLLM:
     def complete_stream(self, prompt: str) -> Iterator[str]:
         """Stream tokens via TextIteratorStreamer running generate in a Thread."""
         from threading import Thread  # noqa: PLC0415
+
         from transformers import TextIteratorStreamer  # noqa: PLC0415
 
         messages = [{"role": "user", "content": prompt}]
@@ -97,9 +99,7 @@ class TransformersLLM:
             messages, tokenize=False, add_generation_prompt=True
         )
         inputs = self._tokenizer(prompt_text, return_tensors="pt")
-        streamer = TextIteratorStreamer(
-            self._tokenizer, skip_prompt=True, skip_special_tokens=True
-        )
+        streamer = TextIteratorStreamer(self._tokenizer, skip_prompt=True, skip_special_tokens=True)
         generation_kwargs = dict(
             **inputs,
             max_new_tokens=200,

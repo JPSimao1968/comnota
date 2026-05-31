@@ -8,17 +8,17 @@ Contract assertions covered:
 All tests run with FAKE_LLM=1 (via conftest) and mock the embedder to avoid
 any HuggingFace model download during the test suite.
 """
+
 from __future__ import annotations
 
-import os
 import pytest
 
 from app import db
 
-
 # ---------------------------------------------------------------------------
 # Shared fixture: patch _embedder so no download happens
 # ---------------------------------------------------------------------------
+
 
 class _FakeEmbedder:
     """Minimal stand-in for SentenceTransformer.
@@ -41,7 +41,12 @@ class _FakeEmbedder:
 
         matrix = [_vec(t) for t in texts]
         tensor = torch.tensor(matrix)
-        if len(tensor.shape) == 2 and tensor.shape[0] == 1 and isinstance(texts, list) and len(texts) == 1:
+        if (
+            len(tensor.shape) == 2
+            and tensor.shape[0] == 1
+            and isinstance(texts, list)
+            and len(texts) == 1
+        ):
             # single query: return 1-D tensor to match SentenceTransformer behaviour
             return tensor[0]
         return tensor
@@ -63,6 +68,7 @@ def patch_embedder(monkeypatch):
     This prevents any HuggingFace download during `make test`.
     """
     import app.retrieval as ret_module
+
     fake = _FakeEmbedder()
     # Reset the singleton so each test starts clean, then inject the fake.
     monkeypatch.setattr(ret_module, "_embedder", fake)
@@ -73,10 +79,13 @@ def patch_embedder(monkeypatch):
 # Contract #2 — no rank_bm25, sentence-transformers referenced in source
 # ---------------------------------------------------------------------------
 
+
 def test_retrieval_does_not_import_rank_bm25():
     """retrieval module must not import rank_bm25."""
     import inspect
+
     import app.retrieval as ret_module
+
     source = inspect.getsource(ret_module)
     assert "rank_bm25" not in source, "app/retrieval.py still references rank_bm25"
 
@@ -84,7 +93,9 @@ def test_retrieval_does_not_import_rank_bm25():
 def test_retrieval_imports_sentence_transformers():
     """retrieval module must reference sentence_transformers."""
     import inspect
+
     import app.retrieval as ret_module
+
     source = inspect.getsource(ret_module)
     assert "sentence_transformers" in source, (
         "app/retrieval.py does not reference sentence_transformers"
@@ -95,9 +106,11 @@ def test_retrieval_imports_sentence_transformers():
 # Contract #3 — signature and return shape
 # ---------------------------------------------------------------------------
 
+
 def test_retrieve_returns_empty_list_when_no_notes():
     """retrieve() returns [] when DB has no notes."""
     from app.retrieval import retrieve
+
     result = retrieve("anything")
     assert result == []
 
@@ -134,9 +147,7 @@ def test_retrieve_sorted_descending():
 
     results = retrieve("Where is Ricardo from", k=3)
     scores = [score for _, _, score in results]
-    assert scores == sorted(scores, reverse=True), (
-        "Results are not sorted descending by score"
-    )
+    assert scores == sorted(scores, reverse=True), "Results are not sorted descending by score"
 
 
 def test_retrieve_respects_k_limit():
@@ -166,6 +177,7 @@ def test_retrieve_k_1_returns_at_most_one():
 # ---------------------------------------------------------------------------
 # Contract #6 — singleton embedder
 # ---------------------------------------------------------------------------
+
 
 def test_get_embedder_is_singleton():
     """Two consecutive _get_embedder() calls return the same object (id equality).

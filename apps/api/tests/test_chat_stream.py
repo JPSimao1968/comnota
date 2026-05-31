@@ -2,6 +2,7 @@
 
 FAKE_LLM is forced to 1 in conftest.py so no model is loaded.
 """
+
 from __future__ import annotations
 
 import json
@@ -9,8 +10,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app import db
+from app.main import app
 
 
 @pytest.fixture(autouse=True)
@@ -33,7 +34,7 @@ def _parse_sse_events(raw: bytes) -> list[dict]:
     for line in raw.decode().splitlines():
         line = line.strip()
         if line.startswith("data: "):
-            payload = line[len("data: "):]
+            payload = line[len("data: ") :]
             events.append(json.loads(payload))
     return events
 
@@ -41,6 +42,7 @@ def _parse_sse_events(raw: bytes) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Contract: POST /chat/stream returns 200 with text/event-stream
 # ---------------------------------------------------------------------------
+
 
 def test_chat_stream_status_and_content_type(client):
     """POST /chat/stream returns HTTP 200 with content-type text/event-stream."""
@@ -52,6 +54,7 @@ def test_chat_stream_status_and_content_type(client):
 # ---------------------------------------------------------------------------
 # Contract: body contains at least one context event
 # ---------------------------------------------------------------------------
+
 
 def test_chat_stream_has_context_event(client):
     """Streamed body contains at least one event with type=='context'."""
@@ -66,6 +69,7 @@ def test_chat_stream_has_context_event(client):
 # Contract: body contains at least one token event
 # ---------------------------------------------------------------------------
 
+
 def test_chat_stream_has_token_event(client):
     """Streamed body contains at least one event with type=='token'."""
     with client.stream("POST", "/chat/stream", json={"question": "Where am I from?"}) as resp:
@@ -79,20 +83,20 @@ def test_chat_stream_has_token_event(client):
 # Contract: last event is type=='done'
 # ---------------------------------------------------------------------------
 
+
 def test_chat_stream_ends_with_done(client):
     """Last event in the stream has type=='done'."""
     with client.stream("POST", "/chat/stream", json={"question": "Where am I from?"}) as resp:
         events = _parse_sse_events(resp.read())
 
     assert len(events) > 0, "No events received at all"
-    assert events[-1].get("type") == "done", (
-        f"Last event was not 'done'. Events: {events}"
-    )
+    assert events[-1].get("type") == "done", f"Last event was not 'done'. Events: {events}"
 
 
 # ---------------------------------------------------------------------------
 # Contract: POST /chat (sync) still works unchanged
 # ---------------------------------------------------------------------------
+
 
 def test_sync_chat_endpoint_unchanged(client):
     """POST /chat still returns {answer, context_note_ids} with no change."""

@@ -1,4 +1,4 @@
-.PHONY: api web dev setup clean doctor
+.PHONY: api web dev setup clean doctor lint format typecheck
 
 doctor:
 	@bash scripts/doctor.sh
@@ -33,6 +33,18 @@ dev:
 setup: doctor
 	$(MAKE) -C apps/api setup
 	cd apps/web && bun install
+
+lint:
+	$(MAKE) -C apps/api lint
+	cd apps/web && bun run lint
+
+format:
+	$(MAKE) -C apps/api format
+	cd apps/web && bun run format
+
+typecheck:
+	$(MAKE) -C apps/api typecheck
+	cd apps/web && bun run typecheck
 
 clean:
 	$(MAKE) -C apps/api clean

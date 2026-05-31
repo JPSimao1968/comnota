@@ -1,19 +1,19 @@
 """Sentence-transformer embedding-based retrieval over all note chunks."""
+
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 from sentence_transformers import SentenceTransformer
 from sentence_transformers import util as st_util
 
-from app.notes import list_notes
 from app.chunker import split_into_chunks
+from app.notes import list_notes
 
 DEFAULT_EMBEDDING_MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 # Module-level singleton — loaded at most once per process.
-_embedder: Optional[SentenceTransformer] = None
+_embedder: SentenceTransformer | None = None
 
 
 def _get_embedder() -> SentenceTransformer:
@@ -55,7 +55,7 @@ def retrieve(query: str, k: int = 3) -> list[tuple[int, str, float]]:
     scores = st_util.cos_sim(query_embedding, chunk_embeddings)[0]
 
     ranked = sorted(
-        zip(scores.tolist(), index_entries),
+        zip(scores.tolist(), index_entries, strict=False),
         key=lambda x: x[0],
         reverse=True,
     )

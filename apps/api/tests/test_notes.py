@@ -1,10 +1,12 @@
 """CRUD endpoint tests for the notes API."""
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app import db
+
 # These imports will fail until the modules exist — that's the point (TDD).
 from app.main import app
-from app import db
 
 
 @pytest.fixture(autouse=True)
@@ -25,6 +27,7 @@ def client(isolated_db):
 # Healthz
 # ---------------------------------------------------------------------------
 
+
 def test_healthz(client):
     resp = client.get("/healthz")
     assert resp.status_code == 200
@@ -34,6 +37,7 @@ def test_healthz(client):
 # ---------------------------------------------------------------------------
 # POST /notes
 # ---------------------------------------------------------------------------
+
 
 def test_create_note_returns_201(client):
     resp = client.post("/notes", json={"title": "My Note", "body": "Hello world"})
@@ -51,7 +55,9 @@ def test_create_note_body_shape(client):
 
 
 def test_create_note_multiple_tags(client):
-    resp = client.post("/notes", json={"title": "tag test", "body": "#alpha #beta and #alpha again"})
+    resp = client.post(
+        "/notes", json={"title": "tag test", "body": "#alpha #beta and #alpha again"}
+    )
     assert resp.json()["tags"] == ["alpha", "beta"]
 
 
@@ -68,6 +74,7 @@ def test_create_note_case_insensitive_tags(client):
 # ---------------------------------------------------------------------------
 # GET /notes
 # ---------------------------------------------------------------------------
+
 
 def test_list_notes_empty(client):
     resp = client.get("/notes")
@@ -97,6 +104,7 @@ def test_list_notes_newest_first(client):
 # GET /notes/{id}
 # ---------------------------------------------------------------------------
 
+
 def test_get_note_by_id(client):
     created = client.post("/notes", json={"title": "specific", "body": "body text"}).json()
     note_id = created["id"]
@@ -114,6 +122,7 @@ def test_get_note_not_found(client):
 # ---------------------------------------------------------------------------
 # DELETE /notes/{id}
 # ---------------------------------------------------------------------------
+
 
 def test_delete_note_returns_204(client):
     created = client.post("/notes", json={"title": "to delete", "body": "bye"}).json()

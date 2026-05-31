@@ -1,8 +1,9 @@
 """Chat logic: retrieve context then ask the LLM."""
+
 from __future__ import annotations
 
 import re
-from typing import Iterator
+from collections.abc import Iterator
 
 from app.llm import get_llm
 from app.notes import list_notes
@@ -90,12 +91,8 @@ def answer(question: str) -> dict:
         notes = list_notes()
         if not notes:
             return {"answer": "You don't have any notes yet.", "context_note_ids": []}
-        notes_section = "\n".join(
-            f"- [{n['id']}] {n['title']}: {n['body']}" for n in notes
-        )
-        prompt = OVERVIEW_PROMPT_TEMPLATE.format(
-            notes_section=notes_section, question=question
-        )
+        notes_section = "\n".join(f"- [{n['id']}] {n['title']}: {n['body']}" for n in notes)
+        prompt = OVERVIEW_PROMPT_TEMPLATE.format(notes_section=notes_section, question=question)
         llm = get_llm()
         response_text = llm.complete(prompt)
         return {
@@ -105,9 +102,7 @@ def answer(question: str) -> dict:
 
     # Specific path — existing top-k retrieval, k bumped 3 → 5
     hits = retrieve(question, k=5)
-    notes_lines = "\n".join(
-        f"[{i + 1}] {chunk}" for i, (_, chunk, _) in enumerate(hits)
-    )
+    notes_lines = "\n".join(f"[{i + 1}] {chunk}" for i, (_, chunk, _) in enumerate(hits))
     prompt = PROMPT_TEMPLATE.format(notes_section=notes_lines, question=question)
 
     llm = get_llm()
@@ -142,18 +137,12 @@ def answer_stream(question: str) -> Iterator[dict]:
                 yield {"type": "token", "text": "You don't have any notes yet."}
                 yield {"type": "done"}
                 return
-            notes_section = "\n".join(
-                f"- [{n['id']}] {n['title']}: {n['body']}" for n in notes
-            )
-            prompt = OVERVIEW_PROMPT_TEMPLATE.format(
-                notes_section=notes_section, question=question
-            )
+            notes_section = "\n".join(f"- [{n['id']}] {n['title']}: {n['body']}" for n in notes)
+            prompt = OVERVIEW_PROMPT_TEMPLATE.format(notes_section=notes_section, question=question)
             yield {"type": "context", "context_note_ids": [n["id"] for n in notes]}
         else:
             hits = retrieve(question, k=5)
-            notes_lines = "\n".join(
-                f"[{i + 1}] {chunk}" for i, (_, chunk, _) in enumerate(hits)
-            )
+            notes_lines = "\n".join(f"[{i + 1}] {chunk}" for i, (_, chunk, _) in enumerate(hits))
             prompt = PROMPT_TEMPLATE.format(notes_section=notes_lines, question=question)
 
             seen: set[int] = set()

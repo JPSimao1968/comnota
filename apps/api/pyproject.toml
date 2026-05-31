@@ -1,0 +1,42 @@
+[project]
+name = "comnota-api"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111.0,<1.0",
+    "uvicorn[standard]>=0.29.0",
+    "sentence-transformers>=3.0.0",
+    "transformers>=4.45.0",
+    "torch>=2.4.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+    "ty>=0.0.40",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Prompt templates contain long lines that must not be wrapped
+"app/chat.py" = ["E501"]
+# Test helper lines and test data may exceed line length
+"tests/*.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ty.rules]
+# Start lenient — no type stubs for transformers / sentence-transformers yet
+unresolved-attribute = "ignore"
+call-non-callable = "ignore"
+invalid-argument-type = "ignore"
+invalid-return-type = "ignore"

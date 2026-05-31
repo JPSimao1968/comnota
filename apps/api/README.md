@@ -5,12 +5,14 @@ A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, t
 ## Quick start
 
 ```bash
-# 1. Install deps, initialise the DB, and pre-download the model (~3 GB, one-time)
-make setup
+# 1. Install deps with uv, initialise the DB, and pre-download the model (~3 GB, one-time)
+make setup   # runs: uv sync --extra dev, init DB, warm models
 
 # 2. Start the API (port 8000)
 make run
 ```
+
+Requires [`uv`](https://docs.astral.sh/uv/) — installed automatically by `make doctor` at the repo root, or manually via `curl -LsSf https://astral.sh/uv/install.sh | sh`.
 
 The first `make setup` downloads two models into `~/.cache/huggingface/` (one-time):
 
@@ -33,7 +35,7 @@ Subsequent runs reuse the cache — no re-download needed.
 Set `FAKE_LLM=1` to bypass the local model entirely and get a deterministic stub response:
 
 ```bash
-FAKE_LLM=1 make run
+FAKE_LLM=1 make run   # runs: uv run uvicorn app.main:app --reload --port 8000
 ```
 
 Tests always use `FAKE_LLM=1` automatically via `conftest.py`.
@@ -43,6 +45,18 @@ Tests always use `FAKE_LLM=1` automatically via `conftest.py`.
 ```bash
 SKIP_MODEL_DOWNLOAD=1 make setup && make test
 ```
+
+## Linting, formatting, and type checking
+
+```bash
+make lint       # ruff check app tests
+make format     # ruff format app tests (+ ruff check --fix)
+make typecheck  # ty check app
+```
+
+`ty` is Astral's fast type checker (same team as ruff). It's configured leniently in `pyproject.toml` because `transformers` / `sentence-transformers` have limited type stubs. Once stubs improve, rules can be promoted from `"ignore"` to `"warn"` or `"error"`.
+
+Dependencies are managed via `uv` and declared in `pyproject.toml`. Production deps are under `[project.dependencies]`; `pytest`, `ruff`, and `ty` are under `[project.optional-dependencies] dev = [...]`.
 
 ## Changing the model
 
@@ -55,7 +69,7 @@ LLM_MODEL_ID=Qwen/Qwen2.5-0.5B-Instruct make run
 ## Running tests
 
 ```bash
-make test
+make test   # runs: uv run pytest -q
 ```
 
 ## API

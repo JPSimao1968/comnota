@@ -1,4 +1,5 @@
 """FastAPI application and route definitions."""
+
 from __future__ import annotations
 
 import json
@@ -8,8 +9,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app import db
-from app.notes import create_note, delete_note, get_note, list_notes
 from app.chat import answer, answer_stream
+from app.notes import create_note, delete_note, get_note, list_notes
 
 app = FastAPI(title="comnota")
 
@@ -20,6 +21,7 @@ db.init_db()
 # ---------------------------------------------------------------------------
 # Request / response models
 # ---------------------------------------------------------------------------
+
 
 class NoteCreate(BaseModel):
     title: str
@@ -33,6 +35,7 @@ class ChatRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
+
 
 @app.get("/healthz")
 def healthz():

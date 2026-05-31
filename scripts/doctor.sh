@@ -55,8 +55,31 @@ check_git()  { command -v git  >/dev/null 2>&1 && echo "✅ git found"  || { ech
 check_curl() { command -v curl >/dev/null 2>&1 && echo "✅ curl found" || { echo "❌ curl missing — install via your package manager"; exit 1; }; }
 check_make() { echo "✅ make found"; }
 
+check_uv() {
+  if command -v uv >/dev/null 2>&1; then
+    echo "✅ uv found ($(uv --version))"
+    return
+  fi
+  echo "⬇️  installing uv..."
+  curl -LsSf https://astral.sh/uv/install.sh | sh || { echo "❌ uv install failed"; exit 1; }
+  # Source cargo/uv env so the binary is available in current shell
+  if [ -f "$HOME/.cargo/env" ]; then
+    # shellcheck source=/dev/null
+    . "$HOME/.cargo/env"
+  fi
+  export PATH="$HOME/.local/bin:$PATH"
+  if command -v uv >/dev/null 2>&1; then
+    INSTALLED_SOMETHING=1
+    echo "✅ uv installed ($(uv --version))"
+  else
+    echo "❌ uv install completed but uv not on PATH — open a new shell and re-run"
+    exit 1
+  fi
+}
+
 check_python
 check_bun
+check_uv
 check_git
 check_curl
 check_make

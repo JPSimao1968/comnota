@@ -1,4 +1,5 @@
 """Text chunking utilities."""
+
 import re
 
 CHUNK_MAX_CHARS = 400
