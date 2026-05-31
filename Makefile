@@ -1,4 +1,7 @@
-.PHONY: api web dev setup clean
+.PHONY: api web dev setup clean doctor
+
+doctor:
+	@bash scripts/doctor.sh
 
 api:
 	$(MAKE) -C apps/api run
@@ -27,7 +30,7 @@ dev:
 		echo "Starting web on :5173..."; \
 		cd apps/web && bun run dev'
 
-setup:
+setup: doctor
 	$(MAKE) -C apps/api setup
 	cd apps/web && bun install
 

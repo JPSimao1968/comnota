@@ -13,7 +13,7 @@ Chat with your personal notes. Tiny FastAPI + React workshop app. Local embeddin
 ```bash
 git clone <repo-url> comnota
 cd comnota
-make setup    # ~5 min: venv + bun install + downloads Qwen-1.5B (~3 GB) and embedding model (~470 MB)
+make setup    # runs `make doctor` (prereq check) first, then ~5 min: venv + bun install + downloads Qwen-1.5B (~3 GB) and embedding model (~470 MB)
 make dev      # API on :8000, web on :5173 (web waits for API healthz)
 ```
 
@@ -71,6 +71,7 @@ comnota/
 
 | Target | What it does |
 |---|---|
+| `make doctor` | Check prerequisites (auto-installs `bun`, attempts `python@3.11` on macOS via brew); reports with emoji |
 | `make setup` | Create Python venv, install bun packages, warm both models |
 | `make dev`   | Start API on :8000, wait for `/healthz`, then start web on :5173 |
 | `make api`   | API only |
