@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from typing import Iterator
 
 from app.llm import get_llm
 from app.notes import list_notes
@@ -120,3 +121,55 @@ def answer(question: str) -> dict:
             context_ids.append(note_id)
 
     return {"answer": response_text, "context_note_ids": context_ids}
+
+
+def answer_stream(question: str) -> Iterator[dict]:
+    """Stream answer as a sequence of typed events.
+
+    Yields:
+      {"type": "context", "context_note_ids": [...]}
+      {"type": "token", "text": chunk} — one or more
+      {"type": "done"}
+
+    On error:
+      {"type": "error", "message": str}
+    """
+    try:
+        if _is_overview_query(question):
+            notes = list_notes()
+            if not notes:
+                yield {"type": "context", "context_note_ids": []}
+                yield {"type": "token", "text": "You don't have any notes yet."}
+                yield {"type": "done"}
+                return
+            notes_section = "\n".join(
+                f"- [{n['id']}] {n['title']}: {n['body']}" for n in notes
+            )
+            prompt = OVERVIEW_PROMPT_TEMPLATE.format(
+                notes_section=notes_section, question=question
+            )
+            yield {"type": "context", "context_note_ids": [n["id"] for n in notes]}
+        else:
+            hits = retrieve(question, k=5)
+            notes_lines = "\n".join(
+                f"[{i + 1}] {chunk}" for i, (_, chunk, _) in enumerate(hits)
+            )
+            prompt = PROMPT_TEMPLATE.format(notes_section=notes_lines, question=question)
+
+            seen: set[int] = set()
+            context_ids: list[int] = []
+            for note_id, _, _ in hits:
+                if note_id not in seen:
+                    seen.add(note_id)
+                    context_ids.append(note_id)
+
+            yield {"type": "context", "context_note_ids": context_ids}
+
+        llm = get_llm()
+        for chunk in llm.complete_stream(prompt):
+            yield {"type": "token", "text": chunk}
+
+        yield {"type": "done"}
+
+    except Exception as exc:  # noqa: BLE001
+        yield {"type": "error", "message": str(exc)}

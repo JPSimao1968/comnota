@@ -141,6 +141,8 @@ button {
   letter-spacing: -0.02em;
   color: var(--text);
   user-select: none;
+  /* Fix #8: breathing room under wordmark */
+  margin-bottom: 1rem;
 }
 
 .btn-new-note {
@@ -196,6 +198,7 @@ button {
 
 /* =========================================================
    Note sidebar item
+   Fix #9: tighter line-height on title and snippet
    ========================================================= */
 .note-sidebar-item {
   display: flex;
@@ -222,6 +225,7 @@ button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.3;
 }
 
 .note-sidebar-snippet {
@@ -230,6 +234,8 @@ button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
 /* =========================================================
@@ -265,11 +271,13 @@ button {
 
 /* =========================================================
    Chat thread
+   Fix #1: cap to 768px centered
+   Fix #6: empty state vertically centered
    ========================================================= */
 .thread {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 16px 8px;
+  padding: 24px 0 8px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -280,12 +288,30 @@ button {
   align-items: center;
 }
 
+/* Inner width cap applied via the row elements */
+.thread > * {
+  width: 100%;
+  max-width: 768px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  box-sizing: border-box;
+}
+
+/* The sentinel div at the bottom of the thread needs no width cap */
+.thread > div:last-child:empty {
+  max-width: unset;
+  padding: 0;
+  height: 0;
+}
+
 /* =========================================================
    Message rows
+   Fix #4: message sizing relative to 768px inner container
    ========================================================= */
 .msg-row {
   display: flex;
-  max-width: 75%;
 }
 
 .msg-row--user {
@@ -300,6 +326,8 @@ button {
 
 /* =========================================================
    Bubbles
+   Fix #4: user max-width 75%, assistant max-width 100%
+   Fix #10: dark mode assistant bubble uses --surface (#161616)
    ========================================================= */
 .bubble {
   padding: 12px 16px;
@@ -312,6 +340,7 @@ button {
   color: var(--accent-fg);
   border-radius: var(--radius-xl);
   border-bottom-right-radius: 4px;
+  max-width: 75%;
 }
 
 .bubble--assistant {
@@ -320,6 +349,7 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   min-width: 120px;
+  max-width: 100%;
 }
 
 .bubble--error {
@@ -333,6 +363,7 @@ button {
 
 /* =========================================================
    Citations
+   Fix #5: clickable affordance — cursor + hover + transition
    ========================================================= */
 .citations {
   margin-top: 10px;
@@ -365,26 +396,30 @@ button {
 
 .chip--citation {
   cursor: pointer;
-  transition: background var(--transition), color var(--transition);
+  transition: background 0.15s, border-color 0.15s, color var(--transition);
 }
 
 .chip--citation:hover {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--surface-alt);
   border-color: var(--accent);
+  color: var(--accent);
 }
 
+/* Fix #7: sample chips more inviting */
 .chip--sample {
   cursor: pointer;
-  transition: background var(--transition), color var(--transition);
+  transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
   font-size: 0.875rem;
-  padding: 6px 16px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
 }
 
 .chip--sample:hover {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--surface-alt);
   border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 /* =========================================================
@@ -394,7 +429,7 @@ button {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 14px 16px;
+  padding: 4px 0;
 }
 
 .dot {
@@ -415,6 +450,8 @@ button {
 
 /* =========================================================
    Chat empty state
+   Fix #6: vertically centered by thread--empty flex container
+   Fix #7: sample chips styled above
    ========================================================= */
 .empty-state {
   display: flex;
@@ -424,6 +461,10 @@ button {
   gap: 12px;
   padding: 32px 16px;
   max-width: 400px;
+  /* Remove max-width override from thread > * so empty state stays centered */
+  max-width: 400px !important;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 
 .empty-state-icon {
@@ -451,22 +492,30 @@ button {
 
 /* =========================================================
    Composer
+   Fix #2: input + send in single rounded container
+   Fix #3: visual separation with top border + padding
+   Fix #1: capped to 768px centered
    ========================================================= */
 .composer {
-  padding: 12px 16px 16px;
+  padding: 1rem 0;
   background: var(--bg);
   border-top: 1px solid var(--border);
+}
+
+.composer-content {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 }
 
 .composer-inner {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   padding: 8px 8px 8px 14px;
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .composer-inner:focus-within {
@@ -492,10 +541,11 @@ button {
   color: var(--text-muted);
 }
 
+/* Fix #2: send button as 36x36 icon-only square anchored right inside container */
 .composer-send {
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -503,6 +553,8 @@ button {
   color: var(--accent-fg);
   border: none;
   border-radius: var(--radius-sm);
+  align-self: flex-end;
+  margin: 4px;
   transition: background var(--transition);
 }
 

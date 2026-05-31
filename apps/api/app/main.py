@@ -1,12 +1,15 @@
 """FastAPI application and route definitions."""
 from __future__ import annotations
 
+import json
+
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app import db
 from app.notes import create_note, delete_note, get_note, list_notes
-from app.chat import answer
+from app.chat import answer, answer_stream
 
 app = FastAPI(title="comnota")
 
@@ -65,3 +68,12 @@ def delete(note_id: int):
 @app.post("/chat")
 def chat(payload: ChatRequest):
     return answer(payload.question)
+
+
+@app.post("/chat/stream")
+def chat_stream(payload: ChatRequest):
+    def generate():
+        for event in answer_stream(payload.question):
+            yield f"data: {json.dumps(event)}\n\n"
+
+    return StreamingResponse(generate(), media_type="text/event-stream")

@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import os
-from typing import Optional
+import time
+from typing import Iterator, Optional
 
 FAKE_RESPONSE = (
     "[FakeLLM] Based on the provided notes, here is a deterministic placeholder answer. "
@@ -20,6 +21,18 @@ class FakeLLM:
 
     def complete(self, prompt: str) -> str:  # noqa: ARG002
         return FAKE_RESPONSE
+
+    def complete_stream(self, prompt: str) -> Iterator[str]:  # noqa: ARG002
+        """Yield the canned response in ~3-word chunks to simulate streaming."""
+        words = FAKE_RESPONSE.split()
+        chunk_size = 3
+        for i in range(0, len(words), chunk_size):
+            chunk = " ".join(words[i : i + chunk_size])
+            # Add a trailing space between chunks except for the last one
+            if i + chunk_size < len(words):
+                chunk += " "
+            yield chunk
+            time.sleep(0.05)
 
 
 class TransformersLLM:
@@ -73,6 +86,33 @@ class TransformersLLM:
         # Slice off the prompt tokens; decode only the generated part.
         new_tokens = output_ids[0][input_length:]
         return self._tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+
+    def complete_stream(self, prompt: str) -> Iterator[str]:
+        """Stream tokens via TextIteratorStreamer running generate in a Thread."""
+        from threading import Thread  # noqa: PLC0415
+        from transformers import TextIteratorStreamer  # noqa: PLC0415
+
+        messages = [{"role": "user", "content": prompt}]
+        prompt_text = self._tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        inputs = self._tokenizer(prompt_text, return_tensors="pt")
+        streamer = TextIteratorStreamer(
+            self._tokenizer, skip_prompt=True, skip_special_tokens=True
+        )
+        generation_kwargs = dict(
+            **inputs,
+            max_new_tokens=200,
+            do_sample=True,
+            temperature=0.3,
+            top_p=0.95,
+            pad_token_id=self._tokenizer.eos_token_id,
+            streamer=streamer,
+        )
+        Thread(target=self._model.generate, kwargs=generation_kwargs).start()
+        for text in streamer:
+            if text:
+                yield text
 
 
 def get_llm() -> FakeLLM | TransformersLLM:

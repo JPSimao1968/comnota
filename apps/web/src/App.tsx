@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { fetchNotes, chat, type Note } from './api';
+import { fetchNotes, chatStream, type Note } from './api';
 import { getTheme, setTheme, toggleTheme } from './theme';
 import Sidebar from './components/Sidebar';
 import ChatThread from './components/ChatThread';
@@ -9,7 +9,7 @@ import { MenuIcon } from './icons';
 
 export type Message =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; text: string; contextNoteIds: number[]; status: 'done' | 'error' };
+  | { id: string; role: 'assistant'; text: string; contextNoteIds: number[]; status: 'done' | 'error' | 'streaming' };
 
 type ModalState =
   | { open: false }
@@ -62,25 +62,64 @@ export default function App() {
     setInput('');
     setLoading(true);
 
+    const assistantId = uid();
+    const placeholder: Message = {
+      id: assistantId,
+      role: 'assistant',
+      text: '',
+      contextNoteIds: [],
+      status: 'streaming',
+    };
+    setMessages((prev) => [...prev, placeholder]);
+
     try {
-      const result = await chat(trimmed);
-      const assistantMsg: Message = {
-        id: uid(),
-        role: 'assistant',
-        text: result.answer,
-        contextNoteIds: result.context_note_ids,
-        status: 'done',
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      await chatStream(trimmed, (event) => {
+        if (event.type === 'context') {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId && m.role === 'assistant'
+                ? { ...m, contextNoteIds: event.context_note_ids }
+                : m,
+            ),
+          );
+        } else if (event.type === 'token') {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId && m.role === 'assistant'
+                ? { ...m, text: m.text + event.text }
+                : m,
+            ),
+          );
+        } else if (event.type === 'done') {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId && m.role === 'assistant'
+                ? { ...m, status: 'done' }
+                : m,
+            ),
+          );
+        } else if (event.type === 'error') {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId && m.role === 'assistant'
+                ? { ...m, text: event.message, status: 'error' }
+                : m,
+            ),
+          );
+        }
+      });
     } catch {
-      const errorMsg: Message = {
-        id: uid(),
-        role: 'assistant',
-        text: 'Failed to get a response. Is the API running?',
-        contextNoteIds: [],
-        status: 'error',
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId && m.role === 'assistant'
+            ? {
+                ...m,
+                text: 'Failed to get a response. Is the API running?',
+                status: 'error',
+              }
+            : m,
+        ),
+      );
     } finally {
       setLoading(false);
     }

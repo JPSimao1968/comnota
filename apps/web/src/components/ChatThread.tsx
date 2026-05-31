@@ -35,6 +35,14 @@ export default function ChatThread({
     );
   }
 
+  // Determine if we're in a streaming state (last assistant msg is streaming
+  // with no text yet) — in that case the streaming bubble itself shows the
+  // indicator, so we don't also show the standalone TypingIndicator.
+  const lastMsg = messages.length > 0 ? messages[messages.length - 1] : null;
+  const streamingInProgress =
+    lastMsg?.role === 'assistant' &&
+    (lastMsg as Extract<typeof lastMsg, { role: 'assistant' }>).status === 'streaming';
+
   return (
     <div className="thread" role="log" aria-live="polite" aria-label="Chat conversation">
       {messages.map((msg) => {
@@ -52,7 +60,7 @@ export default function ChatThread({
           />
         );
       })}
-      {loading && <TypingIndicator />}
+      {loading && !streamingInProgress && <TypingIndicator />}
       <div ref={bottomRef} />
     </div>
   );

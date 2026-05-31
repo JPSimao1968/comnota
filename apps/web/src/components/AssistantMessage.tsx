@@ -1,9 +1,10 @@
 import type { Note } from '../api';
+import TypingIndicator from './TypingIndicator';
 
 interface AssistantMessageProps {
   text: string;
   contextNoteIds: number[];
-  status: 'done' | 'error';
+  status: 'done' | 'error' | 'streaming';
   notes: Note[];
   onCitationClick: (note: Note) => void;
 }
@@ -22,7 +23,11 @@ export default function AssistantMessage({
   return (
     <div className="msg-row msg-row--assistant">
       <div className={`bubble bubble--assistant${status === 'error' ? ' bubble--error' : ''}`}>
-        <p className="msg-text">{text}</p>
+        {status === 'streaming' && text === '' ? (
+          <TypingIndicator inline />
+        ) : (
+          <p className="msg-text">{text}</p>
+        )}
         {cited.length > 0 && (
           <div className="citations">
             <span className="citations-label">Based on:</span>

@@ -27,26 +27,28 @@ export default function ChatComposer({ value, onChange, onSubmit, disabled }: Ch
 
   return (
     <div className="composer">
-      <div className="composer-inner">
-        <textarea
-          ref={textareaRef}
-          className="composer-input"
-          placeholder="Ask anything about your notes…"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
-          rows={1}
-          aria-label="Chat message"
-        />
-        <button
-          className="composer-send"
-          onClick={onSubmit}
-          disabled={disabled || !value.trim()}
-          aria-label="Send message"
-        >
-          <SendIcon />
-        </button>
+      <div className="composer-content">
+        <div className="composer-inner">
+          <textarea
+            ref={textareaRef}
+            className="composer-input"
+            placeholder="Ask anything about your notes…"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={disabled}
+            rows={1}
+            aria-label="Chat message"
+          />
+          <button
+            className="composer-send"
+            onClick={onSubmit}
+            disabled={disabled || !value.trim()}
+            aria-label="Send message"
+          >
+            <SendIcon />
+          </button>
+        </div>
       </div>
     </div>
   );
