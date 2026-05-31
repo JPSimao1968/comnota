@@ -1,7 +1,10 @@
 """Chat logic: retrieve context then ask the LLM."""
 from __future__ import annotations
 
+import re
+
 from app.llm import get_llm
+from app.notes import list_notes
 from app.retrieval import retrieve
 
 PROMPT_TEMPLATE = """\
@@ -46,13 +49,61 @@ Question: {question}
 Answer:"""
 
 
+_OVERVIEW_PATTERNS = re.compile(
+    r"\b(summari[sz]e|summary|list|overview|"
+    r"all my notes|all of my notes|"
+    r"what notes do i have|what's in my notes|whats in my notes|"
+    r"what have i (written|noted|saved)|"
+    r"show me (my )?notes|"
+    r"recap)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_overview_query(question: str) -> bool:
+    return bool(_OVERVIEW_PATTERNS.search(question))
+
+
+OVERVIEW_PROMPT_TEMPLATE = """\
+You are a precise assistant that summarizes a user's personal notes.
+
+Rules:
+- The notes below were written by the user, in the first person. "I" / "my" / "me" inside a note refer to the user, not to you.
+- Address the user in the second person. Say "you" / "your" — never "I" / "my" — when describing the user's own life.
+- Base your answer only on the notes shown. Do not invent details.
+- Be organized: when listing/summarizing, group related notes and keep it concise (3-6 short sentences or bullets).
+
+User's notes:
+{notes_section}
+
+Question: {question}
+Answer:"""
+
+
 def answer(question: str) -> dict:
-    """Retrieve top-3 chunks and ask the LLM.
+    """Route to overview or specific path based on intent.
 
     Returns {"answer": str, "context_note_ids": list[int]}.
     """
-    hits = retrieve(question, k=3)
+    if _is_overview_query(question):
+        notes = list_notes()
+        if not notes:
+            return {"answer": "You don't have any notes yet.", "context_note_ids": []}
+        notes_section = "\n".join(
+            f"- [{n['id']}] {n['title']}: {n['body']}" for n in notes
+        )
+        prompt = OVERVIEW_PROMPT_TEMPLATE.format(
+            notes_section=notes_section, question=question
+        )
+        llm = get_llm()
+        response_text = llm.complete(prompt)
+        return {
+            "answer": response_text,
+            "context_note_ids": [n["id"] for n in notes],
+        }
 
+    # Specific path — existing top-k retrieval, k bumped 3 → 5
+    hits = retrieve(question, k=5)
     notes_lines = "\n".join(
         f"[{i + 1}] {chunk}" for i, (_, chunk, _) in enumerate(hits)
     )
