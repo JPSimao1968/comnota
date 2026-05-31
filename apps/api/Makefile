@@ -16,7 +16,7 @@ run:
 	uv run uvicorn app.main:app --reload --port $(PORT)
 
 test:
-	uv run pytest -q
+	uv run pytest -q -W ignore:Using\ \`httpx\`\ with\ \`starlette.testclient\`\ is\ deprecated
 
 lint:
 	uv run ruff check app tests

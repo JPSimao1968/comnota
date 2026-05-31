@@ -20,7 +20,7 @@ def create_note(title: str, body: str) -> dict:
     """Insert a new note and return it as a dict."""
     tags = parseNoteTags(body)
     tags_str = ",".join(tags)
-    created_at = datetime.datetime.utcnow().isoformat()
+    created_at = datetime.datetime.now(datetime.UTC).isoformat()
     with db.get_connection() as conn:
         cursor = conn.execute(
             "INSERT INTO notes (title, body, tags, created_at) VALUES (?, ?, ?, ?)",
