@@ -9,7 +9,13 @@ import { MenuIcon } from './icons';
 
 export type Message =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; text: string; contextNoteIds: number[]; status: 'done' | 'error' | 'streaming' };
+  | {
+      id: string;
+      role: 'assistant';
+      text: string;
+      contextNoteIds: number[];
+      status: 'done' | 'error' | 'streaming';
+    };
 
 type ModalState =
   | { open: false }
@@ -35,9 +41,7 @@ export default function App() {
   }, [theme]);
 
   const refresh = useCallback(() => {
-    fetchNotes()
-      .then(setNotes)
-      .catch(console.error);
+    fetchNotes().then(setNotes).catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -93,9 +97,7 @@ export default function App() {
         } else if (event.type === 'done') {
           setMessages((prev) =>
             prev.map((m) =>
-              m.id === assistantId && m.role === 'assistant'
-                ? { ...m, status: 'done' }
-                : m,
+              m.id === assistantId && m.role === 'assistant' ? { ...m, status: 'done' } : m,
             ),
           );
         } else if (event.type === 'error') {

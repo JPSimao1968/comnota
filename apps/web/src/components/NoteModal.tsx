@@ -81,9 +81,7 @@ export default function NoteModal({ mode, note, onClose, onSaved, onDeleted }: N
     >
       <div className="modal-panel">
         <div className="modal-header">
-          <span className="modal-title-label">
-            {mode === 'create' ? 'New note' : ''}
-          </span>
+          <span className="modal-title-label">{mode === 'create' ? 'New note' : ''}</span>
           <button className="icon-btn" onClick={onClose} aria-label="Close modal">
             <CloseIcon />
           </button>
@@ -137,24 +135,18 @@ export default function NoteModal({ mode, note, onClose, onSaved, onDeleted }: N
             {note.tags.length > 0 && (
               <div className="modal-note-tags">
                 {note.tags.map((tag) => (
-                  <span key={tag} className="chip">{tag}</span>
+                  <span key={tag} className="chip">
+                    {tag}
+                  </span>
                 ))}
               </div>
             )}
             {error && <p className="modal-error">{error}</p>}
             <div className="modal-actions">
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={handleDelete}
-              >
+              <button type="button" className="btn-danger" onClick={handleDelete}>
                 <TrashIcon /> Delete
               </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={onClose}
-              >
+              <button type="button" className="btn-secondary" onClick={onClose}>
                 Close
               </button>
             </div>

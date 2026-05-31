@@ -18,11 +18,7 @@ export default function ChatEmptyState({ onSampleClick }: ChatEmptyStateProps) {
       <p className="empty-state-sub">Your notes are indexed and ready to search</p>
       <div className="empty-state-chips">
         {SAMPLES.map((s) => (
-          <button
-            key={s}
-            className="chip chip--sample"
-            onClick={() => onSampleClick(s)}
-          >
+          <button key={s} className="chip chip--sample" onClick={() => onSampleClick(s)}>
             {s}
           </button>
         ))}

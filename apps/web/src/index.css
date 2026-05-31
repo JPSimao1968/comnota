@@ -28,7 +28,7 @@
 /* =========================================================
    Dark theme
    ========================================================= */
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   --bg: #0a0a0a;
   --surface: #161616;
   --surface-alt: #1f1f1f;
@@ -46,19 +46,28 @@
 /* =========================================================
    Reset
    ========================================================= */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   overflow: hidden;
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -91,7 +100,9 @@ button {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  transition: transform var(--transition), opacity var(--transition);
+  transition:
+    transform var(--transition),
+    opacity var(--transition);
   z-index: 20;
 }
 
@@ -396,7 +407,10 @@ button {
 
 .chip--citation {
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color var(--transition);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color var(--transition);
 }
 
 .chip--citation:hover {
@@ -408,7 +422,11 @@ button {
 /* Fix #7: sample chips more inviting */
 .chip--sample {
   cursor: pointer;
-  transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
   font-size: 0.875rem;
   padding: 0.5rem 1rem;
   border-radius: 999px;
@@ -440,12 +458,22 @@ button {
   animation: bounce 1.2s ease-in-out infinite;
 }
 
-.dot:nth-child(2) { animation-delay: 0.2s; }
-.dot:nth-child(3) { animation-delay: 0.4s; }
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
 
 @keyframes bounce {
-  0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-6px); }
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
 }
 
 /* =========================================================
@@ -515,7 +543,9 @@ button {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 8px 8px 8px 14px;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
 }
 
 .composer-inner:focus-within {
@@ -582,7 +612,9 @@ button {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
-  transition: background var(--transition), color var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 .icon-btn:hover {
@@ -608,7 +640,7 @@ button {
   padding: 16px;
 }
 
-:root[data-theme="dark"] .modal-backdrop {
+:root[data-theme='dark'] .modal-backdrop {
   background: rgba(0, 0, 0, 0.6);
 }
 
@@ -625,7 +657,7 @@ button {
   flex-direction: column;
 }
 
-:root[data-theme="dark"] .modal-panel {
+:root[data-theme='dark'] .modal-panel {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
 
@@ -789,7 +821,9 @@ button {
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   font-weight: 500;
-  transition: background var(--transition), color var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 .btn-danger:hover {

@@ -18,9 +18,7 @@ export default function TypingIndicator({ inline = false }: TypingIndicatorProps
 
   return (
     <div className="msg-row msg-row--assistant">
-      <div className="bubble bubble--assistant">
-        {dots}
-      </div>
+      <div className="bubble bubble--assistant">{dots}</div>
     </div>
   );
 }

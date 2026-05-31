@@ -23,10 +23,11 @@ export default function Sidebar({
 }: SidebarProps) {
   return (
     <>
-      {!collapsed && (
-        <div className="sidebar-overlay" onClick={onClose} aria-hidden="true" />
-      )}
-      <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`} aria-label="Notes sidebar">
+      {!collapsed && <div className="sidebar-overlay" onClick={onClose} aria-hidden="true" />}
+      <aside
+        className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}
+        aria-label="Notes sidebar"
+      >
         <div className="sidebar-top">
           <span className="sidebar-brand">comnota</span>
           <button className="btn-new-note" onClick={onNewNote} aria-label="New note">
@@ -42,9 +43,7 @@ export default function Sidebar({
               <p className="sidebar-empty-hint">Click + New to get started</p>
             </div>
           ) : (
-            notes.map((note) => (
-              <NoteSidebarItem key={note.id} note={note} onClick={onNoteClick} />
-            ))
+            notes.map((note) => <NoteSidebarItem key={note.id} note={note} onClick={onNoteClick} />)
           )}
         </nav>
 
