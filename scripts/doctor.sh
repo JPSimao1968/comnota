@@ -22,15 +22,7 @@ check_python() {
       return
     fi
   fi
-  if [ "$OS" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
-    echo "⬇️  installing python@3.11 via brew..."
-    brew install python@3.11 || { echo "❌ failed to install python@3.11 — install manually"; exit 1; }
-    INSTALLED_SOMETHING=1
-    echo "✅ python@3.11 installed"
-    return
-  fi
-  echo "❌ python3.11+ missing — install via your distro's package manager (e.g. 'sudo apt install python3.11')"
-  exit 1
+  echo "ℹ️  no system Python ≥3.11 — uv will download and manage one during make setup"
 }
 
 check_bun() {
@@ -53,7 +45,29 @@ check_bun() {
 
 check_git()  { command -v git  >/dev/null 2>&1 && echo "✅ git found"  || { echo "❌ git missing — install with: brew install git (macOS) or sudo apt install git (Linux)"; exit 1; }; }
 check_curl() { command -v curl >/dev/null 2>&1 && echo "✅ curl found" || { echo "❌ curl missing — install via your package manager"; exit 1; }; }
-check_make() { echo "✅ make found"; }
+check_make() {
+  if command -v make >/dev/null 2>&1; then
+    echo "✅ make found"
+  else
+    if [ "$OS" = "Darwin" ]; then
+      echo "❌ make missing — install with: xcode-select --install"
+    else
+      echo "❌ make missing — install with: sudo apt install -y build-essential"
+    fi
+    exit 1
+  fi
+}
+check_unzip() {
+  if [ "$OS" != "Linux" ]; then
+    return
+  fi
+  if command -v unzip >/dev/null 2>&1; then
+    echo "✅ unzip found"
+  else
+    echo "❌ unzip missing (required by bun installer) — install with: sudo apt install -y unzip"
+    exit 1
+  fi
+}
 
 check_uv() {
   if command -v uv >/dev/null 2>&1; then
@@ -78,10 +92,11 @@ check_uv() {
 }
 
 check_python
-check_bun
-check_uv
 check_git
 check_curl
+check_unzip
+check_bun
+check_uv
 check_make
 
 echo
