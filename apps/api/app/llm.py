@@ -100,7 +100,10 @@ class AzureOpenAILLM:
             stream=True,
         )
         for chunk in stream:
-            content = chunk.choices[0].delta.content
+            if not chunk.choices:
+                continue
+            delta = chunk.choices[0].delta
+            content = getattr(delta, "content", None)
             if content:
                 yield content
 

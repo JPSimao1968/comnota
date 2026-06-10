@@ -157,6 +157,40 @@ class TestLLMBackendSelection:
         assert isinstance(result, str), f"expected str, got {type(result)!r}"
         assert result == ""
 
+    def test_azure_llm_complete_stream_skips_empty_choices_chunks(self, monkeypatch):
+        """AzureOpenAILLM.complete_stream() does not raise when stream contains chunks with empty choices.
+
+        Regression: Azure OpenAI streaming returns an initial chunk (and sometimes
+        content-filter chunks) where chunk.choices is an empty list.  Accessing
+        chunk.choices[0] on such a chunk raises IndexError.  The fix must skip
+        those chunks and still yield the real content deltas in order.
+        """
+        monkeypatch.setenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-4o")
+
+        def _stream_with_empty_choices():
+            # First chunk: choices == [] (the Azure "initial" chunk)
+            yield types.SimpleNamespace(choices=[])
+            # Normal content chunk
+            delta1 = types.SimpleNamespace(content="Hello")
+            yield types.SimpleNamespace(choices=[types.SimpleNamespace(delta=delta1)])
+            # Another normal chunk
+            delta2 = types.SimpleNamespace(content=" world")
+            yield types.SimpleNamespace(choices=[types.SimpleNamespace(delta=delta2)])
+            # Trailing chunk with None content (common stream terminator)
+            delta3 = types.SimpleNamespace(content=None)
+            yield types.SimpleNamespace(choices=[types.SimpleNamespace(delta=delta3)])
+
+        completions_ns = types.SimpleNamespace()
+        completions_ns.create = lambda **kw: _stream_with_empty_choices()
+        chat_ns = types.SimpleNamespace(completions=completions_ns)
+        stub_client = types.SimpleNamespace(chat=chat_ns)
+
+        from app.llm import AzureOpenAILLM
+
+        llm = AzureOpenAILLM(client=stub_client)
+        tokens = list(llm.complete_stream("hi"))
+        assert tokens == ["Hello", " world"]
+
 
 # ===========================================================================
 # CONTRACT 2 — Retrieval decoupled from torch
