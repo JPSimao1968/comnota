@@ -1,12 +1,11 @@
-"""Tests for sentence-transformer-based retrieval.
+"""Tests for embedding-based retrieval.
 
 Contract assertions covered:
-  #2  — rank_bm25 is gone; sentence-transformers is present in source
+  #2  — rank_bm25 is gone; retrieval uses embedder (not direct sentence-transformers)
   #3  — retrieve() signature and return shape unchanged
-  #6  — _get_embedder() is a singleton
 
-All tests run with FAKE_LLM=1 (via conftest) and mock the embedder to avoid
-any HuggingFace model download during the test suite.
+All tests run with FAKE_LLM=1 + EMBEDDING_BACKEND=fake (via conftest) so
+no torch / sentence-transformers download is needed.
 """
 
 from __future__ import annotations
@@ -16,40 +15,8 @@ import pytest
 from app import db
 
 # ---------------------------------------------------------------------------
-# Shared fixture: patch _embedder so no download happens
+# Shared fixture: isolated DB per test
 # ---------------------------------------------------------------------------
-
-
-class _FakeEmbedder:
-    """Minimal stand-in for SentenceTransformer.
-
-    encode() returns a simple bag-of-words overlap vector so that retrieval
-    tests can assert shape / sorting without loading real weights.
-    """
-
-    VOCAB = ["porto", "lisbon", "age", "years", "name", "ricardo", "content", "number", "text"]
-
-    def encode(self, texts, convert_to_tensor=False):
-        import torch
-
-        if isinstance(texts, str):
-            texts = [texts]
-
-        def _vec(t: str):
-            t_lower = t.lower()
-            return [float(w in t_lower) for w in self.VOCAB]
-
-        matrix = [_vec(t) for t in texts]
-        tensor = torch.tensor(matrix)
-        if (
-            len(tensor.shape) == 2
-            and tensor.shape[0] == 1
-            and isinstance(texts, list)
-            and len(texts) == 1
-        ):
-            # single query: return 1-D tensor to match SentenceTransformer behaviour
-            return tensor[0]
-        return tensor
 
 
 @pytest.fixture(autouse=True)
@@ -61,22 +28,8 @@ def isolated_db(tmp_path, monkeypatch):
     yield
 
 
-@pytest.fixture(autouse=True)
-def patch_embedder(monkeypatch):
-    """Replace the singleton embedder with a FakeEmbedder for all tests.
-
-    This prevents any HuggingFace download during `make test`.
-    """
-    import app.retrieval as ret_module
-
-    fake = _FakeEmbedder()
-    # Reset the singleton so each test starts clean, then inject the fake.
-    monkeypatch.setattr(ret_module, "_embedder", fake)
-    yield fake
-
-
 # ---------------------------------------------------------------------------
-# Contract #2 — no rank_bm25, sentence-transformers referenced in source
+# Contract #2 — no rank_bm25; retrieval no longer has direct ST import at top level
 # ---------------------------------------------------------------------------
 
 
@@ -90,15 +43,15 @@ def test_retrieval_does_not_import_rank_bm25():
     assert "rank_bm25" not in source, "app/retrieval.py still references rank_bm25"
 
 
-def test_retrieval_imports_sentence_transformers():
-    """retrieval module must reference sentence_transformers."""
+def test_retrieval_uses_get_embedder():
+    """retrieval module must use get_embedder() from app.embeddings."""
     import inspect
 
     import app.retrieval as ret_module
 
     source = inspect.getsource(ret_module)
-    assert "sentence_transformers" in source, (
-        "app/retrieval.py does not reference sentence_transformers"
+    assert "get_embedder" in source, (
+        "app/retrieval.py does not use get_embedder from app.embeddings"
     )
 
 
@@ -172,21 +125,3 @@ def test_retrieve_k_1_returns_at_most_one():
 
     results = retrieve("text", k=1)
     assert len(results) <= 1
-
-
-# ---------------------------------------------------------------------------
-# Contract #6 — singleton embedder
-# ---------------------------------------------------------------------------
-
-
-def test_get_embedder_is_singleton():
-    """Two consecutive _get_embedder() calls return the same object (id equality).
-
-    The patch_embedder fixture sets _embedder to a FakeEmbedder instance.
-    _get_embedder() must return the already-set singleton without creating a new one.
-    """
-    from app.retrieval import _get_embedder
-
-    first = _get_embedder()
-    second = _get_embedder()
-    assert first is second, "_get_embedder() must return the same cached singleton"
