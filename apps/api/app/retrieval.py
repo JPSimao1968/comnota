@@ -1,35 +1,36 @@
-"""Sentence-transformer embedding-based retrieval over all note chunks."""
+"""Embedding-based retrieval over all note chunks.
+
+Cosine similarity is computed in pure Python (no numpy / torch) so this
+module is importable with the slim install (no local extra).
+
+The embedder is selected via get_embedder() from app.embeddings.
+"""
 
 from __future__ import annotations
 
-import os
-
-from sentence_transformers import SentenceTransformer
-from sentence_transformers import util as st_util
+import math
 
 from app.chunker import split_into_chunks
+from app.embeddings import get_embedder
 from app.notes import list_notes
 
-DEFAULT_EMBEDDING_MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-# Module-level singleton — loaded at most once per process.
-_embedder: SentenceTransformer | None = None
-
-
-def _get_embedder() -> SentenceTransformer:
-    """Return the cached SentenceTransformer singleton, loading it on first call."""
-    global _embedder
-    if _embedder is None:
-        model_id = os.environ.get("EMBEDDING_MODEL_ID", DEFAULT_EMBEDDING_MODEL_ID)
-        _embedder = SentenceTransformer(model_id)
-    return _embedder
+def _cosine(a: list[float], b: list[float]) -> float:
+    """Pure-Python cosine similarity between two equal-length vectors."""
+    dot = sum(x * y for x, y in zip(a, b, strict=True))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(x * x for x in b))
+    if norm_a == 0.0 or norm_b == 0.0:
+        return 0.0
+    return dot / (norm_a * norm_b)
 
 
 def retrieve(query: str, k: int = 3) -> list[tuple[int, str, float]]:
     """Return top-k (note_id, chunk, score) tuples for query.
 
-    Encodes all note chunks and the query using a sentence-transformer model,
-    computes cosine similarity, and returns results sorted descending by score.
+    Encodes all note chunks and the query using the configured embedder,
+    computes cosine similarity in pure Python, and returns results sorted
+    descending by score.
     Returns an empty list if there are no notes or no chunks.
     """
     notes = list_notes()
@@ -46,21 +47,23 @@ def retrieve(query: str, k: int = 3) -> list[tuple[int, str, float]]:
     if not index_entries:
         return []
 
-    embedder = _get_embedder()
+    embedder = get_embedder()
     chunks = [chunk for _, chunk in index_entries]
 
-    chunk_embeddings = embedder.encode(chunks, convert_to_tensor=True)
-    query_embedding = embedder.encode(query, convert_to_tensor=True)
+    # Encode chunks + query in a single call where possible.
+    all_texts = chunks + [query]
+    all_embeddings = embedder.embed(all_texts)
 
-    scores = st_util.cos_sim(query_embedding, chunk_embeddings)[0]
+    chunk_embeddings = all_embeddings[:-1]
+    query_embedding = all_embeddings[-1]
 
-    ranked = sorted(
-        zip(scores.tolist(), index_entries, strict=False),
-        key=lambda x: x[0],
-        reverse=True,
-    )
+    scored = [
+        (_cosine(query_embedding, chunk_emb), note_id, chunk)
+        for (note_id, chunk), chunk_emb in zip(index_entries, chunk_embeddings, strict=True)
+    ]
+    scored.sort(key=lambda x: x[0], reverse=True)
 
     results: list[tuple[int, str, float]] = []
-    for score, (note_id, chunk) in ranked[:k]:
+    for score, note_id, chunk in scored[:k]:
         results.append((note_id, chunk, float(score)))
     return results
