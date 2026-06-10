@@ -1,4 +1,10 @@
-"""LLM abstraction: TransformersLLM and FakeLLM, selected via FAKE_LLM env var."""
+"""LLM abstraction: FakeLLM, AzureOpenAILLM, and TransformersLLM.
+
+Backend selected via env vars (checked in order):
+  FAKE_LLM=1        → FakeLLM  (highest priority)
+  LLM_BACKEND=azure → AzureOpenAILLM
+  (default)         → TransformersLLM
+"""
 
 from __future__ import annotations
 
@@ -14,7 +20,7 @@ FAKE_RESPONSE = (
 DEFAULT_MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
 # Module-level singleton — loaded at most once per process.
-_llm: TransformersLLM | None = None
+_llm: TransformersLLM | AzureOpenAILLM | None = None
 
 
 class FakeLLM:
@@ -34,6 +40,69 @@ class FakeLLM:
                 chunk += " "
             yield chunk
             time.sleep(0.05)
+
+
+class AzureOpenAILLM:
+    """Chat-completion via Azure OpenAI (openai SDK).
+
+    Configuration (all required unless *client* is injected):
+      AZURE_OPENAI_ENDPOINT       — e.g. https://<resource>.openai.azure.com/
+      AZURE_OPENAI_API_KEY        — Azure API key
+      AZURE_OPENAI_API_VERSION    — defaults to "2024-10-21"
+      AZURE_OPENAI_CHAT_DEPLOYMENT — deployment name, e.g. "gpt-4o"
+
+    The *client* parameter is optional and intended for unit tests: pass a
+    stub object to avoid any real network calls.
+    """
+
+    def __init__(self, client=None) -> None:
+        deployment = os.environ.get("AZURE_OPENAI_CHAT_DEPLOYMENT", "")
+        if not deployment:
+            raise ValueError("AZURE_OPENAI_CHAT_DEPLOYMENT env var is required for AzureOpenAILLM")
+        self._deployment = deployment
+
+        if client is not None:
+            self._client = client
+        else:
+            endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT", "")
+            api_key = os.environ.get("AZURE_OPENAI_API_KEY", "")
+            if not endpoint or not api_key:
+                raise ValueError(
+                    "AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY are required "
+                    "when no client is injected into AzureOpenAILLM"
+                )
+            api_version = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
+            from openai import AzureOpenAI  # noqa: PLC0415
+
+            self._client = AzureOpenAI(
+                azure_endpoint=endpoint,
+                api_key=api_key,
+                api_version=api_version,
+            )
+
+    def complete(self, prompt: str) -> str:
+        """Send *prompt* as a user message and return the completion text."""
+        response = self._client.chat.completions.create(
+            model=self._deployment,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.3,
+            max_tokens=400,
+        )
+        return (response.choices[0].message.content or "").strip()
+
+    def complete_stream(self, prompt: str) -> Iterator[str]:
+        """Stream *prompt* and yield each content delta string."""
+        stream = self._client.chat.completions.create(
+            model=self._deployment,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.3,
+            max_tokens=400,
+            stream=True,
+        )
+        for chunk in stream:
+            content = chunk.choices[0].delta.content
+            if content:
+                yield content
 
 
 class TransformersLLM:
@@ -115,14 +184,24 @@ class TransformersLLM:
                 yield text
 
 
-def get_llm() -> FakeLLM | TransformersLLM:
-    """Return FakeLLM if FAKE_LLM=1, otherwise a cached TransformersLLM singleton."""
+def get_llm() -> FakeLLM | AzureOpenAILLM | TransformersLLM:
+    """Return the configured LLM backend.
+
+    Priority:
+      1. FAKE_LLM=1          → FakeLLM (no model load, deterministic)
+      2. LLM_BACKEND=azure   → AzureOpenAILLM (cached singleton)
+      3. (default)           → TransformersLLM (cached singleton)
+    """
     global _llm
 
     if os.environ.get("FAKE_LLM") == "1":
         return FakeLLM()
 
-    if _llm is None:
-        _llm = TransformersLLM()
+    if os.environ.get("LLM_BACKEND") == "azure":
+        if not isinstance(_llm, AzureOpenAILLM):
+            _llm = AzureOpenAILLM()
+        return _llm
 
+    if not isinstance(_llm, TransformersLLM):
+        _llm = TransformersLLM()
     return _llm
