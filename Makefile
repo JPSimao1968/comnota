@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help api web dev setup clean doctor lint format typecheck check
+.PHONY: help api web dev setup clean doctor lint format typecheck check test
 
 help: ## Show this help message
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -54,6 +54,9 @@ typecheck: ## Run ty/mypy (Python) + tsc --noEmit (TS)
 check: ## Run all read-only checks: lint + format-check + typecheck (no tests)
 	$(MAKE) -C apps/api check
 	cd apps/web && bun run check
+
+test: ## Run backend test suite (pytest, FAKE_LLM forced)
+	$(MAKE) -C apps/api test
 
 clean: ## Wipe venv, node_modules, dist, SQLite db
 	$(MAKE) -C apps/api clean
