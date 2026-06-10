@@ -8,10 +8,14 @@ help: ## Show this help message
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 setup: ## Sync deps via uv, init DB, warm models
-	uv sync --extra dev
+	@if [ "$(SKIP_MODEL_DOWNLOAD)" = "1" ]; then \
+		uv sync --extra dev; \
+	else \
+		uv sync --extra dev --extra local; \
+	fi
 	uv run python -c "from app.db import init_db; init_db()" && echo "DB initialised at $(DB_FILE)"
 	@if [ "$(SKIP_MODEL_DOWNLOAD)" != "1" ]; then \
-		uv run python -c "from app.llm import TransformersLLM; from app.retrieval import _get_embedder; TransformersLLM(); _get_embedder()" && echo "models warmed"; \
+		uv run python -c "from app.llm import TransformersLLM; from app.embeddings import LocalEmbedder; TransformersLLM(); LocalEmbedder()" && echo "models warmed"; \
 	else \
 		echo "Skipping model download (SKIP_MODEL_DOWNLOAD=1)"; \
 	fi
