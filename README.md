@@ -4,10 +4,10 @@ Chat with your personal notes. Tiny FastAPI + React workshop app. Local embeddin
 
 ## Quickstart
 
-**Prerequisites** (macOS / Linux):
-- `python3.11+`
+**Prerequisites** (macOS / Linux / WSL):
+- [`uv`](https://docs.astral.sh/uv/) — manages the Python ≥3.11 interpreter for you (no system Python needed)
 - [`bun`](https://bun.sh) (`curl -fsSL https://bun.sh/install | bash`)
-- `make`, `curl`, `git`
+- `make`, `curl`, `git` (Linux: `sudo apt install -y build-essential curl git unzip`)
 - ~5 GB free disk for models (one-time)
 
 ```bash
@@ -62,7 +62,7 @@ comnota/
 
 ## Stack
 
-- **Backend**: FastAPI, SQLite, HuggingFace `transformers` (Qwen2.5-1.5B-Instruct), `sentence-transformers` (multilingual MiniLM)
+- **Backend**: FastAPI, SQLite. Pluggable LLM + embedding backends — local (HuggingFace `transformers` Qwen2.5-1.5B + `sentence-transformers` multilingual MiniLM, the default) or **Azure OpenAI** (`LLM_BACKEND=azure` / `EMBEDDING_BACKEND=azure`)
 - **Backend tooling**: uv (package manager), ruff (linter + formatter), ty (type checker)
 - **Frontend**: React 18, TypeScript, rsbuild, bun
 - **Frontend tooling**: ESLint (flat config, react + react-hooks plugins), Prettier
@@ -73,7 +73,7 @@ comnota/
 
 | Target | What it does |
 |---|---|
-| `make doctor` | Check prerequisites (auto-installs `bun` and `uv`, attempts `python@3.11` on macOS via brew); reports with emoji |
+| `make doctor` | Check prerequisites (auto-installs `bun` and `uv`; Python ≥3.11 is provided by `uv` at `make setup`); reports with emoji |
 | `make setup` | `uv sync` Python deps, install bun packages, warm both models |
 | `make dev`   | Start API on :8000, wait for `/healthz`, then start web on :5173 |
 | `make api`   | API only |
@@ -101,8 +101,8 @@ See [apps/api/README.md](apps/api/README.md) for env vars, model overrides, and 
 
 ## Troubleshooting
 
-- **Port 5173 already in use** — `lsof -ti:5173 \| xargs kill`. We use `strictPort: true` so port shifts don't go unnoticed in workshops.
-- **Port 8000 already in use** — usually Docker. `lsof -ti:8000 \| xargs kill`, or run with a different API port: `PORT=8001 make api` (you'll also need to update the proxy in `apps/web/rsbuild.config.ts`).
+- **Port 5173 already in use** — macOS/Linux: `lsof -ti:5173 \| xargs kill` (Ubuntu may need `sudo apt install lsof`; or use `fuser -k 5173/tcp`). We use `strictPort: true` so port shifts don't go unnoticed in workshops.
+- **Port 8000 already in use** — usually Docker. `lsof -ti:8000 \| xargs kill` (or `fuser -k 8000/tcp` on Linux), or run with a different API port: `PORT=8001 make api` (you'll also need to update the proxy in `apps/web/rsbuild.config.ts`).
 - **First `/chat` takes 30 s** — Qwen-1.5B cold-start. `make setup` warms the cache. Subsequent calls reuse the loaded model.
 - **Conference wifi too slow for downloads** — run `make setup` ahead of time on home wifi. Models cache in `~/.cache/huggingface/`.
 - **Don't want to download anything** — `SKIP_MODEL_DOWNLOAD=1 make setup` then `FAKE_LLM=1 make dev`. App is fully functional with stub responses.

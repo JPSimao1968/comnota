@@ -1,12 +1,13 @@
 # comnota
 
-A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, then ask questions — comnota retrieves relevant chunks via sentence-transformer embeddings (semantic similarity) and answers using a local LLM running in-process via HuggingFace `transformers`.
+A tiny "chat with your notes" backend. Write notes, tag them with `#hashtags`, then ask questions — comnota retrieves relevant chunks via embeddings (semantic similarity) and answers with an LLM. Both the LLM and embedding backends are **pluggable**: run them locally (HuggingFace `transformers` + `sentence-transformers`, the default) or against **Azure OpenAI** (`LLM_BACKEND=azure`, `EMBEDDING_BACKEND=azure`).
 
 ## Quick start
 
 ```bash
-# 1. Install deps with uv, initialise the DB, and pre-download the model (~3 GB, one-time)
-make setup   # runs: uv sync --extra dev, init DB, warm models
+# 1. Install deps with uv, initialise the DB, and pre-download the models (~3.5 GB, one-time)
+make setup   # uv sync (incl. the `local` model extra), init DB, warm models
+             # SKIP_MODEL_DOWNLOAD=1 make setup → slim install, no torch, no download
 
 # 2. Start the API (port 8000)
 make run
@@ -23,12 +24,37 @@ Subsequent runs reuse the cache — no re-download needed.
 
 ## Environment variables
 
+**Backend selection**
+
 | Variable | Default | Description |
 |---|---|---|
-| `FAKE_LLM` | `0` | Set to `1` to use the deterministic stub (no model loaded) |
+| `FAKE_LLM` | `0` | `1` → deterministic stub LLM (no model, no API). Highest priority. |
+| `LLM_BACKEND` | *(local)* | `azure` → Azure OpenAI chat. Otherwise local `transformers`. |
+| `EMBEDDING_BACKEND` | *(local)* | `azure` → Azure OpenAI embeddings; `fake` → deterministic stub (tests); otherwise local `sentence-transformers`. |
+| `SKIP_MODEL_DOWNLOAD` | `0` | `1` → `make setup` does a slim install (no `local` extra / torch) and skips warm-up. |
+
+**Local backend (default)**
+
+| Variable | Default | Description |
+|---|---|---|
 | `LLM_MODEL_ID` | `Qwen/Qwen2.5-1.5B-Instruct` | HuggingFace chat model to load |
-| `EMBEDDING_MODEL_ID` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Sentence-transformer model for semantic retrieval |
-| `SKIP_MODEL_DOWNLOAD` | `0` | Set to `1` in `make setup` to skip the warm-up download (useful for CI) |
+| `EMBEDDING_MODEL_ID` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Sentence-transformer embedding model |
+
+**Azure OpenAI backend** (when `LLM_BACKEND=azure` / `EMBEDDING_BACKEND=azure`)
+
+| Variable | Default | Description |
+|---|---|---|
+| `AZURE_OPENAI_ENDPOINT` | — | e.g. `https://<resource>.openai.azure.com` |
+| `AZURE_OPENAI_API_KEY` | — | API key (managed identity is the later hardening step) |
+| `AZURE_OPENAI_API_VERSION` | `2024-10-21` | API version |
+| `AZURE_OPENAI_CHAT_DEPLOYMENT` | — | chat deployment name (e.g. `gpt-4o-mini`) |
+| `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` | — | embedding deployment name (e.g. `text-embedding-3-small`) |
+
+**Static serving**
+
+| Variable | Default | Description |
+|---|---|---|
+| `WEB_DIST_DIR` | — | If set to a built frontend dir (containing `index.html`), the API serves it at `/` — single-container deploy. |
 
 ## Using the fake LLM (no model download required)
 
@@ -38,7 +64,7 @@ Set `FAKE_LLM=1` to bypass the local model entirely and get a deterministic stub
 FAKE_LLM=1 make run   # runs: uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Tests always use `FAKE_LLM=1` automatically via `conftest.py`.
+Tests always use `FAKE_LLM=1` **and** `EMBEDDING_BACKEND=fake` automatically via `conftest.py` — so the suite runs torch-free on the slim install.
 
 ## CI / iterating without downloading the model
 
@@ -56,7 +82,7 @@ make typecheck  # ty check app
 
 `ty` is Astral's fast type checker (same team as ruff). It's configured leniently in `pyproject.toml` because `transformers` / `sentence-transformers` have limited type stubs. Once stubs improve, rules can be promoted from `"ignore"` to `"warn"` or `"error"`.
 
-Dependencies are managed via `uv` and declared in `pyproject.toml`. Production deps are under `[project.dependencies]`; `pytest`, `ruff`, and `ty` are under `[project.optional-dependencies] dev = [...]`.
+Dependencies are managed via `uv` and declared in `pyproject.toml`. Core runtime deps (`fastapi`, `uvicorn`, `httpx`, `openai`) are under `[project.dependencies]`. The local-inference stack (`torch`, `transformers`, `sentence-transformers`) lives in the optional `local` extra (`[project.optional-dependencies] local = [...]`) — install it with `uv sync --extra local` only when running the local backends. `pytest`, `ruff`, and `ty` are under the `dev` extra.
 
 ## Changing the model
 
