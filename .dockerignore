@@ -1,0 +1,41 @@
+# Version control
+.git
+.gitattributes
+.gitignore
+
+# Python virtualenvs (never ship host envs into image)
+**/.venv
+**/venv
+
+# Node / Bun deps (installed fresh inside the image)
+**/node_modules
+
+# Pre-built web dist (rebuilt inside the image)
+apps/web/dist
+
+# Python bytecode caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+
+# SQLite databases (runtime data, not build inputs)
+*.db
+apps/api/*.db
+
+# Test artefacts
+.pytest_cache
+**/.pytest_cache
+apps/api/tests
+
+# Docs (not needed to build or run)
+docs
+
+# Editor / OS noise
+.DS_Store
+*.log
+.vscode
+.idea
+
+# Docker files themselves (no recursive context needed)
+Dockerfile
+.dockerignore
