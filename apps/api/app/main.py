@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import APIRouter, FastAPI, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -33,26 +34,28 @@ class ChatRequest(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Routes
+# Routes (defined on a router so they can be mounted twice)
 # ---------------------------------------------------------------------------
 
+router = APIRouter()
 
-@app.get("/healthz")
+
+@router.get("/healthz")
 def healthz():
     return {"status": "ok"}
 
 
-@app.post("/notes", status_code=201)
+@router.post("/notes", status_code=201)
 def create(payload: NoteCreate):
     return create_note(payload.title, payload.body)
 
 
-@app.get("/notes")
+@router.get("/notes")
 def list_all():
     return list_notes()
 
 
-@app.get("/notes/{note_id}")
+@router.get("/notes/{note_id}")
 def get_one(note_id: int):
     note = get_note(note_id)
     if note is None:
@@ -60,7 +63,7 @@ def get_one(note_id: int):
     return note
 
 
-@app.delete("/notes/{note_id}", status_code=204)
+@router.delete("/notes/{note_id}", status_code=204)
 def delete(note_id: int):
     deleted = delete_note(note_id)
     if not deleted:
@@ -68,15 +71,31 @@ def delete(note_id: int):
     return Response(status_code=204)
 
 
-@app.post("/chat")
+@router.post("/chat")
 def chat(payload: ChatRequest):
     return answer(payload.question)
 
 
-@app.post("/chat/stream")
+@router.post("/chat/stream")
 def chat_stream(payload: ChatRequest):
     def generate():
         for event in answer_stream(payload.question):
             yield f"data: {json.dumps(event)}\n\n"
 
     return StreamingResponse(generate(), media_type="text/event-stream")
+
+
+# Mount at both root and /api prefix.
+app.include_router(router)
+app.include_router(router, prefix="/api")
+
+# ---------------------------------------------------------------------------
+# Optional static file serving (single-container mode)
+# ---------------------------------------------------------------------------
+# Mounted LAST so the API routes take precedence.
+
+_web_dist_dir = os.environ.get("WEB_DIST_DIR", "")
+if _web_dist_dir and os.path.isdir(_web_dist_dir):
+    from fastapi.staticfiles import StaticFiles  # noqa: PLC0415
+
+    app.mount("/", StaticFiles(directory=_web_dist_dir, html=True), name="static")
