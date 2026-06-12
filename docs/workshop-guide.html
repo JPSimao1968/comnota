@@ -185,7 +185,7 @@ html,body{
 .tbl{width:100%; border-collapse:collapse; background:var(--card);
   border:1px solid var(--line); border-radius:10px; overflow:hidden;
   box-shadow:0 8px 22px -18px rgba(21,33,78,.25); font-size:10.5px}
-.tbl th,.tbl td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+.tbl th,.tbl td{padding:5px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
 .tbl thead th{background:var(--navy3); color:#EAF0FB;
   font-family:'Google Sans Display',sans-serif; font-weight:700; font-size:10.5px; letter-spacing:.02em}
 .tbl thead th.hl{background:var(--cyan); color:#06223a}
@@ -340,8 +340,7 @@ ul.li.blue li::before{background:var(--blue)}
          color:var(--cyan); text-transform:uppercase; margin-bottom:6px">
       Workshop · Agentic Development
     </div>
-    <div class="cover-title">comnota</div>
-    <div class="cover-sub">Agentic Development Workshop</div>
+    <div class="cover-title">Agentic Development Workshop</div>
 
     <div class="cover-quote">
       A hands-on guide to building software <em>with a coding agent</em>. You will run a real app
@@ -927,7 +926,7 @@ gh pr view --web</pre>
 
   <div class="body">
     <div class="kick">4 · Deploy to Azure</div>
-    <h1 class="h1">Deploy to Azure <span style="font-size:13px; color:var(--gold); font-family:'JetBrains Mono',monospace; font-weight:600; letter-spacing:.1em">(skeleton)</span></h1>
+    <h1 class="h1">Deploy to Azure <span style="font-size:13px; color:var(--gold); font-family:'JetBrains Mono',monospace; font-weight:600; letter-spacing:.1em">· agent-driven</span></h1>
     <p class="lead">
       Run locally, the LLM <strong>and</strong> embeddings use <code class="ic">torch</code>
       (<code class="ic">transformers</code> + <code class="ic">sentence-transformers</code>, a
@@ -965,21 +964,14 @@ gh pr view --web</pre>
       </ul>
     </div>
 
-    <div class="callout" style="margin-top:6px">
-      <span class="lbl">Step plan: to be made precise during the live deploy</span>
-      <strong>A.</strong> Configure the backends (already coded). Set
-      <code class="ic">LLM_BACKEND=azure</code>, <code class="ic">EMBEDDING_BACKEND=azure</code>,
-      and the <code class="ic">AZURE_OPENAI_*</code> env vars. &nbsp;
-      <strong>B.</strong> Provision Azure resources. <code class="ic">az login</code>, then
-      create: resource group → Azure OpenAI resource + model deployment → Azure Container
-      Registry → Container Apps environment. &nbsp;
-      <strong>C.</strong> Containerize. Write a <code class="ic">Dockerfile</code> for the API
-      that also bundles the built web static and sets <code class="ic">WEB_DIST_DIR</code> so
-      the API serves it at <code class="ic">/</code>. &nbsp;
-      <strong>D.</strong> Build, push, deploy. Build the image, push to ACR, create the
-      Container App, wire env vars and secrets. &nbsp;
-      <strong>E.</strong> Verify live. Hit the public URL: health check, create a note, ask a
-      question, get a real answer from Azure OpenAI.
+    <div class="callout" style="margin-top:8px; border-color: color-mix(in srgb, var(--gold) 55%, var(--line))">
+      <span class="lbl" style="color:var(--gold)">Hey — you'll need an agent for this part</span>
+      This one is too fiddly to do by hand. The good news: there's a ready-made skill in the
+      repo that does the whole Azure deploy for you. Just tell your coding agent to use it —
+      something like:
+      <div style="margin-top:6px"><code class="ic">Deploy this app to Azure. Use the deploy-to-azure skill in skills/deploy-to-azure/.</code></div>
+      The agent reads the skill and does the rest: sets up Azure, builds the app, deploys it,
+      and handles the tricky parts that usually trip people up.
     </div>
   </div>
 
@@ -1057,8 +1049,7 @@ Closes #N                        <span class="c-com"># also: Fixes, Resolves</sp
           <tbody>
             <tr><td>FAKE_LLM</td><td>0</td><td class="k"><code class="ic">1</code> → deterministic stub, no model loaded</td></tr>
             <tr><td>SKIP_MODEL_DOWNLOAD</td><td>0</td><td class="k"><code class="ic">1</code> → skip the warm-up download</td></tr>
-            <tr><td>LLM_MODEL_ID</td><td>Qwen/Qwen2.5-1.5B-Instruct</td><td class="k">Override the local chat model</td></tr>
-            <tr><td>EMBEDDING_MODEL_ID</td><td>paraphrase-multilingual-MiniLM-L12-v2</td><td class="k">Override the embedding model</td></tr>
+            <tr><td>LLM_BACKEND / EMBEDDING_BACKEND</td><td>local</td><td class="k"><code class="ic">azure</code> → use Azure OpenAI instead of the local models</td></tr>
             <tr><td>PORT</td><td>8000</td><td class="k">API port</td></tr>
           </tbody>
         </table>
