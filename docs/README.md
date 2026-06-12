@@ -111,6 +111,8 @@ git remote -v
 
 ### 0.4 Install dependencies and warm the models
 
+> **Shortcut:** `make start` does this section **and** §0.5 in one command — set up (one-time, downloads the models) then run with the **real local model**. The steps below are the explicit equivalent (`make setup`, then `make dev` in §0.5).
+
 ```bash
 make setup
 ```

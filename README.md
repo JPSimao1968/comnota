@@ -13,11 +13,12 @@ Chat with your personal notes. Tiny FastAPI + React workshop app. Local embeddin
 ```bash
 git clone <repo-url> comnota
 cd comnota
-make setup    # runs `make doctor` first (auto-installs bun and uv if missing), then ~5 min: uv sync + bun install + downloads Qwen-1.5B (~3 GB) and embedding model (~470 MB)
-make dev      # API on :8000, web on :5173 (web waits for API healthz)
+make start    # one command: set up (one-time, downloads ~3.5 GB models) + run with the REAL local model
 ```
 
 Open **http://localhost:5173**.
+
+> `make start` = `make setup` (once) + `make dev`. Prefer the two explicit steps? Run them separately — `make setup` to install + download models, then `make dev` each time you want to run.
 
 ### Skip the model download (use deterministic stub)
 
@@ -73,6 +74,7 @@ comnota/
 
 | Target | What it does |
 |---|---|
+| `make start` | **Easiest:** set up once (downloads models) + run with the real local model (= `make setup` then `make dev`) |
 | `make doctor` | Check prerequisites (auto-installs `bun` and `uv`; Python ≥3.11 is provided by `uv` at `make setup`); reports with emoji |
 | `make setup` | `uv sync` Python deps, install bun packages, warm both models |
 | `make dev`   | Start API on :8000, wait for `/healthz`, then start web on :5173 |
