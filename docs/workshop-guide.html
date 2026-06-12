@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>comnota — Agentic Development Workshop Guide</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Design system mirrored from:
+   "Workshop Sumol Compal · Dia 1 v3.html"
+   Tokens, typography, and component shapes preserved.
+   Adapted from 1280×720 slides → A4 portrait pages for PDF.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --bg:#F2F3F5; --bg2:#E9EAEE;
+  --ink:#15214E; --ink2:#3A456A; --muted:#7C87A3; --faint:#A9B2C8;
+  --line:#E2E4E9; --card:#FFFFFF; --surf:#EEF0F3;
+  --navy:#0B1638; --navy2:#13245E; --navy3:#0E1B45;
+  --blue:#1B6BF2; --cyan:#00AEEF; --cyanD:#0080C0;
+  --green:#13A53F; --red:#EF3B2D; --gold:#F29111;
+  --code:#0C1733; --code2:#0A1228;
+  --cCom:#6E7CA8; --cCyan:#3CE0E0; --cStr:#EBC25A;
+  --cTxt:#DCE4F6; --cGrn:#7FD89A; --cBlu:#7FA8FF;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  background:#3a3f55;
+  font-family:'Google Sans','Google Sans Display','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  line-height:1.45;
+}
+.mono,.code pre,.mini,.kick,.tbl td:first-child,.tbl th,.foot{
+  font-family:'JetBrains Mono','Fira Code','SF Mono',Menlo,Consolas,monospace;
+}
+
+/* ── PDF page setup ────────────────────────────────────────── */
+@page { size: A4 portrait; margin: 0; }
+@media print{
+  html,body{background:#fff; margin:0; padding:0}
+  .page{
+    margin:0 !important;
+    width:210mm; height:296mm;
+    page-break-after:always; break-after:page;
+    box-shadow:none; border-radius:0;
+  }
+  .page:last-child{page-break-after:auto;break-after:auto}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ── Page shell (A4 portrait) ─────────────────────────────── */
+.page{
+  width:210mm; height:297mm;
+  margin:14mm auto;
+  padding:18mm 16mm 14mm;
+  background:var(--bg);
+  color:var(--ink);
+  position:relative;
+  overflow:hidden;
+  display:flex; flex-direction:column;
+  box-shadow:0 18px 48px -22px rgba(8,15,40,.45);
+  border-radius:6px;
+}
+.page.dark{
+  background:
+    radial-gradient(640px 460px at 88% 8%,  rgba(0,171,218,.20), transparent 60%),
+    radial-gradient(620px 440px at 4% 104%, rgba(44,91,224,.24), transparent 62%),
+    linear-gradient(150deg,#0B1638 0%,#0E1B45 55%,#0B1430 100%);
+  color:#EAF0FB;
+  padding:22mm 18mm 18mm;
+}
+
+/* ── Chrome (top brand + bottom page-number, mirrors .tl/.foot/.pg) */
+.brand{
+  position:absolute; left:16mm; top:10mm;
+  display:flex; align-items:center; gap:8px;
+  font-family:'Google Sans Display',sans-serif;
+  font-weight:800; font-size:11.5px; letter-spacing:.01em;
+  color:#1B2C73;
+}
+.page.dark .brand{color:#fff}
+.brand .dot{width:8px;height:8px;border-radius:2px;background:var(--cyan)}
+.section-tag{
+  position:absolute; right:16mm; top:10mm;
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase;
+}
+.page.dark .section-tag{color:rgba(234,240,251,.5)}
+.foot{
+  position:absolute; left:16mm; bottom:8mm;
+  font-size:8.5px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase;
+}
+.page.dark .foot{color:rgba(234,240,251,.45)}
+.pgno{
+  position:absolute; right:16mm; bottom:8mm;
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; letter-spacing:.14em; color:var(--faint);
+}
+.page.dark .pgno{color:rgba(234,240,251,.5)}
+
+/* ── Typography ────────────────────────────────────────────── */
+.kick{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px; font-weight:500; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--cyan);
+  display:flex; align-items:center; gap:9px;
+  margin:4px 0 10px;
+}
+.kick::before{content:"";width:20px;height:2px;background:var(--cyan);border-radius:2px}
+.page.dark .kick{color:var(--cyan)}
+.kick.gold{color:var(--gold)}
+.kick.gold::before{background:var(--gold)}
+.kick.blue{color:var(--blue)}
+.kick.blue::before{background:var(--blue)}
+.kick.green{color:var(--green)}
+.kick.green::before{background:var(--green)}
+
+.h1{
+  font-family:'Google Sans Display',sans-serif;
+  font-weight:800; font-size:30px; line-height:1.06;
+  letter-spacing:-.02em; color:var(--ink);
+}
+.page.dark .h1{color:#fff}
+.h2{
+  font-family:'Google Sans Display',sans-serif;
+  font-weight:700; font-size:16px; letter-spacing:-.01em;
+  color:var(--ink); margin-top:12px;
+}
+.page.dark .h2{color:#fff}
+.lead{
+  font-size:12.5px; line-height:1.5; color:var(--ink2);
+  max-width:175mm; margin-top:8px; font-weight:400;
+}
+.page.dark .lead{color:rgba(234,240,251,.78)}
+
+/* ── Layout helpers ───────────────────────────────────────── */
+.body{margin-top:14px; flex:1; display:flex; flex-direction:column; min-height:0}
+.row{display:flex; gap:12px}
+.col{flex:1; min-width:0}
+.grid{display:grid; gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.stack{display:flex; flex-direction:column; gap:10px}
+
+/* ── Card (mirrors .card) ─────────────────────────────────── */
+.card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 13px;
+  box-shadow:0 1px 2px rgba(21,33,78,.04);
+  position:relative; overflow:hidden;
+}
+.card .ch{font-family:'Google Sans Display',sans-serif; font-weight:700; font-size:13px; color:var(--ink); letter-spacing:-.01em}
+.card .cb{font-size:11.5px; line-height:1.45; color:var(--ink2); margin-top:5px}
+.card .ck{font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; font-weight:500}
+.card .cmono{font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--muted); margin-top:6px}
+.card.acc{border-color:color-mix(in srgb, var(--cyan) 50%, var(--line))}
+
+/* ── Number badge + step list (mirrors .nb + flow) ────────── */
+.step{
+  display:flex; align-items:flex-start; gap:10px;
+  padding:9px 10px; background:var(--card);
+  border:1px solid var(--line); border-radius:9px;
+  box-shadow:0 4px 14px -10px rgba(21,33,78,.18);
+}
+.step .nb{
+  flex:none; width:26px; height:26px; border-radius:7px;
+  background:var(--cyan); color:#06223a;
+  font-family:'Google Sans Display',sans-serif;
+  font-weight:800; font-size:11px;
+  display:grid; place-items:center;
+}
+.step .nb.blue{background:var(--blue); color:#fff}
+.step .nb.gold{background:var(--gold); color:#1a1500}
+.step .nb.green{background:var(--green); color:#fff}
+.step .stxt{flex:1; min-width:0}
+.step .stitle{font-family:'Google Sans Display',sans-serif; font-weight:700; font-size:11.5px; color:var(--ink); line-height:1.25}
+.step .ssub{font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.35}
+.step .scode{font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--ink2); margin-top:4px;
+  background:var(--surf); padding:3px 6px; border-radius:4px; display:inline-block; word-break:break-all}
+
+/* ── Table (mirrors .tbl) ─────────────────────────────────── */
+.tbl{width:100%; border-collapse:collapse; background:var(--card);
+  border:1px solid var(--line); border-radius:10px; overflow:hidden;
+  box-shadow:0 8px 22px -18px rgba(21,33,78,.25); font-size:10.5px}
+.tbl th,.tbl td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+.tbl thead th{background:var(--navy3); color:#EAF0FB;
+  font-family:'Google Sans Display',sans-serif; font-weight:700; font-size:10.5px; letter-spacing:.02em}
+.tbl thead th.hl{background:var(--cyan); color:#06223a}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--muted); letter-spacing:.02em}
+.tbl td.k{font-weight:600; color:var(--ink)}
+.tbl tbody tr:nth-child(even){background:var(--surf)}
+
+/* ── Code terminal (mirrors .code) ────────────────────────── */
+.code{
+  background:var(--code); border-radius:10px; overflow:hidden;
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 14px 30px -22px rgba(8,15,40,.6);
+  display:flex; flex-direction:column;
+}
+.code .bar{display:flex; align-items:center; gap:6px; padding:8px 11px; background:var(--code2);
+  border-bottom:1px solid rgba(255,255,255,.05)}
+.code .dot{width:7px; height:7px; border-radius:50%}
+.code .bt{margin-left:6px; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; color:#6E7CA8}
+.code pre{padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:9.5px; line-height:1.55;
+  color:var(--cTxt); white-space:pre-wrap; word-break:break-word; flex:1}
+.c-com{color:var(--cCom)} .c-cy{color:var(--cCyan)} .c-st{color:var(--cStr)}
+.c-gr{color:var(--cGrn)} .c-bl{color:var(--cBlu)}
+
+/* ── Inline code ──────────────────────────────────────────── */
+code.ic{font-family:'JetBrains Mono',monospace; font-size:90%;
+  background:var(--surf); border:1px solid var(--line); border-radius:4px;
+  padding:1px 5px; color:var(--ink2)}
+
+/* ── Good / bad (mirrors .gb) ─────────────────────────────── */
+.gb-h{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; font-weight:600;
+  display:flex; align-items:center; gap:6px; margin-bottom:6px}
+.card.good .gb-h{color:var(--green)}
+.card.bad  .gb-h{color:var(--red)}
+.card.good{border-color:color-mix(in srgb, var(--green) 45%, var(--line))}
+.card.bad {border-color:color-mix(in srgb, var(--red) 45%, var(--line))}
+.gline{font-size:10.5px; line-height:1.45; color:var(--ink2); padding-left:18px; position:relative; margin:5px 0}
+.card.good .gline::before{content:"✓"; position:absolute; left:0; top:0; color:var(--green); font-weight:700}
+.card.bad  .gline::before{content:"✕"; position:absolute; left:0; top:0; color:var(--red); font-weight:700}
+
+/* ── Chip (mirrors .chip) ─────────────────────────────────── */
+.chip{display:inline-flex; align-items:center; font-family:'JetBrains Mono',monospace;
+  font-size:9.5px; letter-spacing:.06em; padding:3px 8px; border-radius:999px;
+  background:var(--surf); border:1px solid var(--line); color:var(--ink2)}
+.chip.cyan{background:color-mix(in srgb, var(--cyan) 14%, #fff); color:#0080C0; border-color:color-mix(in srgb, var(--cyan) 40%, var(--line))}
+.chip.blue{background:color-mix(in srgb, var(--blue) 12%, #fff); color:#1452c2; border-color:color-mix(in srgb, var(--blue) 40%, var(--line))}
+.chip.gold{background:color-mix(in srgb, var(--gold) 14%, #fff); color:#a8650a; border-color:color-mix(in srgb, var(--gold) 40%, var(--line))}
+
+/* ── Dark cards (mirrors .dcard) ───────────────────────────── */
+.dcard{background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.10);
+  border-radius:11px; padding:12px 13px; backdrop-filter:blur(2px)}
+.dcard .dch{font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase}
+.dcard .dct{font-family:'Google Sans Display',sans-serif; font-weight:700; font-size:13px; color:#fff; margin-top:5px}
+.dcard .dcb{font-size:10.5px; line-height:1.42; color:rgba(234,240,251,.68); margin-top:4px}
+
+/* ── Lists ────────────────────────────────────────────────── */
+ul.li{list-style:none; margin-top:4px}
+ul.li li{font-size:11px; line-height:1.42; color:var(--ink2); padding-left:14px; position:relative; margin:3px 0}
+ul.li li::before{content:""; position:absolute; left:0; top:7px; width:5px; height:5px; border-radius:2px; background:var(--cyan)}
+ul.li.blue li::before{background:var(--blue)}
+
+/* ── Architecture diagram (CSS, replaces ASCII) ───────────── */
+.archd{display:flex; align-items:stretch; gap:0; margin-top:9px; margin-bottom:2px}
+.archd .node{flex:0 0 auto; display:flex; flex-direction:column; justify-content:center;
+  border:1px solid var(--line); border-radius:9px; background:var(--card); padding:9px 11px;
+  box-shadow:0 1px 2px rgba(21,33,78,.04)}
+.archd .node .nt{font-family:'Google Sans Display',sans-serif; font-weight:700; font-size:11px; color:var(--ink); letter-spacing:-.01em}
+.archd .node .ns{font-size:9px; color:var(--muted); margin-top:2px; line-height:1.3}
+.archd .node.center{flex:1 1 auto}
+.archd .node.center{border-color:color-mix(in srgb, var(--cyan) 55%, var(--line));
+  box-shadow:0 1px 2px rgba(21,33,78,.05), 0 0 0 3px color-mix(in srgb, var(--cyan) 9%, transparent)}
+.archd .node.center .ntop{display:flex; align-items:center; gap:6px}
+.archd .node.center .badge{font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--cyanD); background:color-mix(in srgb, var(--cyan) 14%, #fff);
+  border:1px solid color-mix(in srgb, var(--cyan) 35%, var(--line)); padding:1px 5px; border-radius:5px}
+.archd .feat{display:flex; gap:5px; margin-top:6px; flex-wrap:wrap}
+.archd .feat span{font-size:9px; color:var(--ink2); background:var(--surf); border:1px solid var(--line); border-radius:5px; padding:2px 6px}
+.archd .node.openai{border-color:color-mix(in srgb, var(--blue) 45%, var(--line)); background:color-mix(in srgb, var(--blue) 5%, #fff)}
+.archd .node.openai .nt{color:#1452c2}
+.archd .conn{flex:0 0 36px; align-self:center; position:relative; height:2px; background:var(--cyan)}
+.archd .conn::after{content:""; position:absolute; right:0; top:50%; transform:translateY(-50%);
+  border-left:6px solid var(--cyan); border-top:5px solid transparent; border-bottom:5px solid transparent}
+.archd .conn .cl{position:absolute; bottom:5px; left:50%; transform:translateX(-50%); white-space:nowrap;
+  font-family:'JetBrains Mono',monospace; font-size:7.5px; letter-spacing:.06em; color:var(--muted)}
+
+/* ── Callout (bug brief / skeleton) ──────────────────────── */
+.callout{
+  border:1px dashed color-mix(in srgb, var(--gold) 55%, var(--line));
+  background:color-mix(in srgb, var(--gold) 6%, #fff);
+  border-radius:10px; padding:10px 12px;
+  font-size:10.5px; line-height:1.45; color:var(--ink2);
+}
+.callout .lbl{font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.14em;
+  color:var(--gold); text-transform:uppercase; font-weight:600; margin-bottom:4px; display:block}
+
+/* ── Cover big title ──────────────────────────────────────── */
+.cover-title{
+  font-family:'Google Sans Display',sans-serif; font-weight:800;
+  font-size:84px; line-height:.98; letter-spacing:-.03em; color:#fff;
+}
+.cover-sub{
+  font-family:'Google Sans Display',sans-serif; font-weight:600;
+  font-size:26px; color:var(--cyan); margin-top:6px; letter-spacing:-.01em;
+}
+.cover-quote{
+  font-size:14px; color:rgba(234,240,251,.78); margin-top:18px;
+  line-height:1.55; max-width:150mm; font-weight:400;
+}
+.cover-meta{
+  font-family:'JetBrains Mono',monospace; font-size:9.5px;
+  color:rgba(234,240,251,.5); letter-spacing:.18em; margin-top:10mm; text-transform:uppercase;
+}
+
+/* ── Cover arc mini table (light on dark) ─────────────────── */
+.arc{
+  margin-top:8mm; border:1px solid rgba(255,255,255,.10); border-radius:10px;
+  background:rgba(255,255,255,.035); overflow:hidden;
+}
+.arc .row{display:grid; grid-template-columns:28mm 1fr; border-bottom:1px solid rgba(255,255,255,.07)}
+.arc .row:last-child{border-bottom:none}
+.arc .ph{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em;
+  color:var(--cyan); padding:7px 10px; display:flex; align-items:center;
+  white-space:nowrap; overflow:hidden; text-overflow:clip}
+.arc .pt{font-size:11.5px; color:#fff; padding:7px 10px; line-height:1.3}
+.arc .pd{font-size:9.5px; color:rgba(234,240,251,.55); display:block; margin-top:1px}
+
+/* ── Mini stat / hero numbers (mirrors .stat) ─────────────── */
+.stat{font-family:'Google Sans Display',sans-serif; font-weight:800;
+  font-size:44px; line-height:.9; letter-spacing:-.03em; color:var(--cyan)}
+
+/* ── Avoid awkward breaks inside components ───────────────── */
+.card,.step,.code,.dcard,.callout{ break-inside:avoid; page-break-inside:avoid; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 1 · INDEX (cover, dark)
+     ════════════════════════════════════════════════════════════ -->
+<section class="page dark">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">Dia 1 · hands-on</div>
+
+  <div class="body" style="justify-content:center">
+    <div class="dkick" style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.22em;
+         color:var(--cyan); text-transform:uppercase; margin-bottom:6px">
+      Workshop · Agentic Development
+    </div>
+    <div class="cover-title">comnota</div>
+    <div class="cover-sub">Agentic Development Workshop</div>
+
+    <div class="cover-quote">
+      A hands-on guide to building software <em>with a coding agent</em>. You will run a real app
+      locally, then practice the loop: file a GitHub issue, point your agent at it, plan, implement,
+      verify, conventional commit, push, pull request, and finally deploy to Azure.
+    </div>
+
+    <div class="cover-meta">Sumol Compal · 15 Junho 2026</div>
+
+    <div class="arc">
+      <div class="row"><div class="ph">0 · SETUP</div><div class="pt">Get the app running locally<span class="pd">Environment, dependencies, tooling</span></div></div>
+      <div class="row"><div class="ph">1 · BUG</div><div class="pt">Find a planted bug, file an issue, fix it with an agent<span class="pd">Debugging + issues + conventional commits</span></div></div>
+      <div class="row"><div class="ph">2 · FEAT</div><div class="pt">Pick any feature, propose it as an issue, build it<span class="pd">Design + planning + implementation with an agent</span></div></div>
+      <div class="row"><div class="ph">3 · PR</div><div class="pt">Open a pull request for review<span class="pd">Branch hygiene, PR workflow</span></div></div>
+      <div class="row"><div class="ph">4 · SHIP</div><div class="pt">Deploy it live<span class="pd">Containerizing + cloud deploy</span></div></div>
+    </div>
+  </div>
+
+  <div class="foot">comnota · Agentic Development</div>
+  <div class="pgno">01 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 2 · INTRODUCTION — the agentic loop
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">Introduction</div>
+
+  <div class="body">
+    <div class="kick">The agentic loop</div>
+    <h1 class="h1">Read once, reuse for every task</h1>
+    <p class="lead">
+      Tasks 1 and 2 use the <strong>exact same loop</strong>. Learn it once, repeat it.
+      Follow the steps in order and run the verification command after each phase.
+    </p>
+
+    <div class="grid g2" style="margin-top:12px; gap:10px">
+      <div class="step">
+        <div class="nb">1</div>
+        <div class="stxt">
+          <div class="stitle">Describe the work as a GitHub issue</div>
+          <div class="scode">gh issue create</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb blue">2</div>
+        <div class="stxt">
+          <div class="stitle">Branch off main</div>
+          <div class="scode">git switch -c &lt;branch&gt;</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb gold">3</div>
+        <div class="stxt">
+          <div class="stitle">Point your agent at the issue</div>
+          <div class="ssub">"read issue #N and …"</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb green">4</div>
+        <div class="stxt">
+          <div class="stitle">Agent plans, then implements</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb">5</div>
+        <div class="stxt">
+          <div class="stitle">VERIFY: run the checks, see them pass</div>
+          <div class="scode">make check &amp;&amp; make test</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb blue">6</div>
+        <div class="stxt">
+          <div class="stitle">Conventional commit, referencing the issue</div>
+          <div class="scode">fix: … &nbsp; Closes #N</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb gold">7</div>
+        <div class="stxt">
+          <div class="stitle">Push your branch</div>
+          <div class="scode">git push -u origin HEAD</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb green">8</div>
+        <div class="stxt">
+          <div class="stitle">Open a pull request</div>
+          <div class="scode">gh pr create</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:12px; gap:10px">
+      <div class="card good">
+        <div class="gb-h">Rule 1: the issue is the contract</div>
+        <div class="gline">A vague issue gives a vague result. Spell out the expected behavior so both you and the agent can tell when it is done.</div>
+      </div>
+      <div class="card good">
+        <div class="gb-h">Rule 2: verify before you claim done</div>
+        <div class="gline">Step 5 is the gate. "The agent said it is fixed" is not evidence. A passing <code class="ic">make check &amp;&amp; make test</code> is.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">comnota · Agentic Development</div>
+  <div class="pgno">02 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 3 · SETUP 1/3 — Prerequisites
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">0 · Setup · 1 of 3</div>
+
+  <div class="body" style="justify-content:space-between">
+    <div>
+      <div class="kick blue">0 · Setup</div>
+      <h1 class="h1">Prerequisites</h1>
+      <p class="lead">
+      Install these <strong>before the session</strong>. Downloads are large and conference wifi is slow.
+      Open your <strong>WSL Ubuntu terminal</strong>; every command below runs there.
+      </p>
+
+      <!-- Coding agent: hero, at the top — this is the heart of the session -->
+      <div class="card acc" style="margin-top:14px; padding:20px 22px; text-align:center">
+        <div class="ck">the heart of the session</div>
+        <div class="ch" style="margin-top:6px; font-size:18px">Bring a coding agent</div>
+        <div class="cb" style="margin-top:8px; max-width:140mm; margin-left:auto; margin-right:auto; font-size:12px">
+          This is an agent-driven workshop. Bring any agent that can read files, run commands, and edit code: your IDE's agent, a CLI agent, whatever you already use. You'll point it at GitHub issues, review its plans, and ship real changes.
+        </div>
+      </div>
+
+      <!-- 3 context cards: where, where to save, after installing -->
+      <div class="grid g3" style="margin-top:14px; gap:10px">
+        <div class="card" style="padding:14px 14px">
+          <div class="ck">Where</div>
+          <div class="ch" style="margin-top:3px">WSL Ubuntu</div>
+          <div class="cb">Not PowerShell. All commands below run in this terminal.</div>
+        </div>
+        <div class="card" style="padding:14px 14px">
+          <div class="ck">Where to save</div>
+          <div class="ch" style="margin-top:3px">~/comnota</div>
+          <div class="cb">Keep the project in your Linux home directory.</div>
+        </div>
+        <div class="card" style="padding:14px 14px">
+          <div class="ck">After installing</div>
+          <div class="ch" style="margin-top:3px">source ~/.bashrc</div>
+          <div class="cb">So <code class="ic">uv</code> and <code class="ic">bun</code> land on your <code class="ic">PATH</code>.</div>
+        </div>
+      </div>
+
+      <!-- 4 numbered install steps in 2x2 grid -->
+      <h2 class="h2" style="margin-top:16px">Install in order</h2>
+      <div class="grid g2" style="gap:10px">
+        <div class="step" style="padding:12px 14px">
+          <div class="nb" style="width:30px; height:30px; font-size:13px">1</div>
+          <div class="stxt">
+            <div class="stitle" style="font-size:12.5px">Build tools</div>
+            <div class="ssub">make, curl, git, unzip, compilers</div>
+            <div class="scode">sudo apt update &amp;&amp; sudo apt install -y build-essential curl git unzip</div>
+          </div>
+        </div>
+        <div class="step" style="padding:12px 14px">
+          <div class="nb blue" style="width:30px; height:30px; font-size:13px">2</div>
+          <div class="stxt">
+            <div class="stitle" style="font-size:12.5px">uv: Python package manager</div>
+            <div class="ssub">Also provides Python ≥ 3.11 for you</div>
+            <div class="scode">curl -LsSf https://astral.sh/uv/install.sh | sh</div>
+          </div>
+        </div>
+        <div class="step" style="padding:12px 14px">
+          <div class="nb gold" style="width:30px; height:30px; font-size:13px">3</div>
+          <div class="stxt">
+            <div class="stitle" style="font-size:12.5px">bun: frontend dev server</div>
+            <div class="ssub">Package manager + dev server</div>
+            <div class="scode">curl -fsSL https://bun.sh/install | bash</div>
+          </div>
+        </div>
+        <div class="step" style="padding:12px 14px">
+          <div class="nb green" style="width:30px; height:30px; font-size:13px">4</div>
+          <div class="stxt">
+            <div class="stitle" style="font-size:12.5px">gh: GitHub CLI</div>
+            <div class="ssub">File issues + open PRs from the terminal</div>
+            <div class="scode">sudo apt install gh</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verify it works: bottom strip, pinned to the foot -->
+    <div class="card" style="margin-top:14px; padding:12px 16px; display:flex; align-items:center; gap:14px; background:color-mix(in srgb, var(--green) 5%, var(--card)); border-color:color-mix(in srgb, var(--green) 45%, var(--line))">
+      <div class="nb green" style="width:28px; height:28px; font-size:12px; flex:none">✓</div>
+      <div style="flex:1; min-width:0">
+        <div class="ch" style="font-size:12.5px">Verify the stack</div>
+        <div class="cb" style="font-size:10.5px; margin-top:2px">Run this once you're done. All four should print a version number.</div>
+      </div>
+      <div class="scode" style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--ink2);
+        background:var(--surf); padding:5px 9px; border-radius:4px; white-space:nowrap; word-break:break-all">
+        uv --version &amp;&amp; bun --version &amp;&amp; gh --version &amp;&amp; make --version
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">0 · Setup · Prerequisites</div>
+  <div class="pgno">03 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 4 · SETUP 2/3 — Authenticate & Fork
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">0 · Setup · 2 of 3</div>
+
+  <div class="body">
+    <div class="kick blue">0 · Setup</div>
+    <h1 class="h1">Authenticate &amp; fork</h1>
+    <p class="lead">
+      Each attendee works on <strong>their own fork</strong>. That gives you a repository you
+      can file issues on and open pull requests against, without needing write access to anyone
+      else's repo.
+    </p>
+
+    <div class="row" style="margin-top:10px; gap:10px">
+      <div class="col stack">
+        <div class="card">
+          <div class="ck">Step 1</div>
+          <div class="ch" style="margin-top:3px">Authenticate the GitHub CLI</div>
+          <div class="cb">Choose: GitHub.com → HTTPS → "Login with a web browser". In WSL the
+            browser may not open on its own. <code class="ic">gh</code> prints a one-time code
+            and a URL; open the URL in your Windows browser, paste the code, done.</div>
+          <div class="code" style="margin-top:8px">
+            <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+              <span class="dot" style="background:#FEBC2E"></span>
+              <span class="dot" style="background:#28C840"></span>
+              <span class="bt">terminal</span></div>
+<pre><span class="c-com"># Log in</span>
+gh auth login
+
+<span class="c-com"># Verify: should show you logged in</span>
+gh auth status</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ck">Step 2</div>
+          <div class="ch" style="margin-top:3px">Fork the repository, then clone your fork</div>
+          <div class="cb">Replace <code class="ic">&lt;org&gt;/comnota</code> with the repository
+            you were given. If you already cloned the source repo directly, run
+            <code class="ic">gh repo fork --remote</code> from inside it to add your fork as
+            <code class="ic">origin</code>.</div>
+          <div class="code" style="margin-top:8px">
+            <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+              <span class="dot" style="background:#FEBC2E"></span>
+              <span class="dot" style="background:#28C840"></span>
+              <span class="bt">terminal</span></div>
+<pre><span class="c-com"># Fork into your account and clone it in one step (gh does both):</span>
+gh repo fork &lt;org&gt;/comnota --clone
+
+cd comnota
+
+<span class="c-com"># Confirm your remotes: origin is your fork, upstream is the source repo.</span>
+git remote -v</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">0 · Setup · Authenticate &amp; fork</div>
+  <div class="pgno">04 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 5 · SETUP 3/3 — Install, run & verify
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">0 · Setup · 3 of 3</div>
+
+  <div class="body">
+    <div class="kick blue">0 · Setup</div>
+    <h1 class="h1">Install, run &amp; verify</h1>
+    <p class="lead">
+      <code class="ic">make setup</code> runs <code class="ic">make doctor</code>, installs Python
+      deps with <code class="ic">uv</code>, installs frontend deps with
+      <code class="ic">bun</code>, initializes the SQLite database, and downloads two models
+      into <code class="ic">~/.cache/huggingface/</code> (one-time, ~3.5&nbsp;GB total, ~5&nbsp;min).
+    </p>
+
+    <div class="grid g2" style="margin-top:10px; gap:10px">
+      <div class="card">
+        <div class="ck">LLM</div>
+        <div class="ch" style="margin-top:3px">Qwen/Qwen2.5-1.5B-Instruct</div>
+        <div class="cb">~3&nbsp;GB, the chat model. First <code class="ic">/chat</code> takes ~30&nbsp;s while it warms up. This is expected.</div>
+      </div>
+      <div class="card">
+        <div class="ck">Embeddings</div>
+        <div class="ch" style="margin-top:3px">paraphrase-multilingual-MiniLM-L12-v2</div>
+        <div class="cb">~470&nbsp;MB, the embedding model (PT + EN).</div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px; gap:10px">
+      <div class="col">
+        <div class="card">
+          <div class="ck">Easiest · real local model</div>
+          <div class="ch" style="margin-top:3px">One command</div>
+          <div class="code" style="margin-top:8px">
+            <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+              <span class="dot" style="background:#FEBC2E"></span>
+              <span class="dot" style="background:#28C840"></span>
+              <span class="bt">terminal</span></div>
+<pre>make start   <span class="c-com"># set up + download models + run</span></pre>
+          </div>
+          <div class="cb" style="margin-top:6px">
+            First run downloads ~3.5&nbsp;GB (~5–10&nbsp;min, one-time), then starts the API on
+            <code class="ic">:8000</code> + web on <code class="ic">:5173</code> with the
+            <strong>real local model</strong>. Open <code class="ic">http://localhost:5173</code>.
+            Same as <code class="ic">make setup</code> then <code class="ic">make dev</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <div class="ck gold" style="color:var(--gold)">No-bandwidth path</div>
+          <div class="ch" style="margin-top:3px">Skip the download, use the stub</div>
+          <div class="cb">No time / no bandwidth for the download? Use the stub instead: chat returns
+            a fixed placeholder string.</div>
+          <div class="code" style="margin-top:8px">
+            <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+              <span class="dot" style="background:#FEBC2E"></span>
+              <span class="dot" style="background:#28C840"></span>
+              <span class="bt">terminal</span></div>
+<pre>SKIP_MODEL_DOWNLOAD=1 make setup
+FAKE_LLM=1 make dev     <span class="c-com"># note: prefix on dev, not just setup</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px; gap:10px">
+      <div class="col">
+        <div class="card acc">
+          <div class="ck">Verify · all three must pass</div>
+          <div class="ch" style="margin-top:3px">You're set up correctly when…</div>
+          <div class="code" style="margin-top:8px">
+            <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+              <span class="dot" style="background:#FEBC2E"></span>
+              <span class="dot" style="background:#28C840"></span>
+              <span class="bt">terminal</span></div>
+<pre>curl -s localhost:8000/healthz   <span class="c-com"># → {"status":"ok"}</span>
+make check                       <span class="c-com"># lint + format + typecheck</span>
+make test                        <span class="c-com"># backend tests (FAKE_LLM)</span></pre>
+          </div>
+          <div class="cb" style="margin-top:6px">Then open <code class="ic">http://localhost:5173</code>, create a note, ask a
+            question, and confirm you get an answer — a real one, or the <code class="ic">[FakeLLM]</code> stub.</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="ck">Troubleshooting</div>
+          <div class="ch" style="margin-top:3px">Port conflicts &amp; cold start</div>
+          <ul class="li" style="margin-top:4px">
+            <li>Port 5173 in use: <code class="ic">lsof -ti:5173 | xargs kill</code></li>
+            <li>Port 8000 in use: usually Docker. Kill it, or <code class="ic">PORT=8001 make api</code></li>
+            <li>First <code class="ic">/chat</code> takes ~30&nbsp;s: Qwen cold-start</li>
+            <li>Slow wifi: run <code class="ic">make setup</code> on home wifi (models cache in <code class="ic">~/.cache/huggingface/</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">0 · Setup · Install &amp; verify</div>
+  <div class="pgno">05 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 6 · TASK 1 — Find & fix a bug
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">1 · Fix a bug</div>
+
+  <div class="body">
+    <div class="kick">1 · Fix a bug</div>
+    <h1 class="h1">Find and fix a bug</h1>
+    <p class="lead">
+      Experience the full debugging loop with an agent. Reproduce, isolate, file, fix, verify, commit.
+    </p>
+
+    <div class="callout" style="margin-top:8px">
+      <span class="lbl">Bug brief (filled in during the session)</span>
+      The facilitator replaces this block with the bug description. Keep it to:
+      <strong>symptom</strong> (what the user sees), <strong>repro steps</strong>, and
+      <strong>expected behavior</strong>. Do <em>not</em> reveal the root cause or the file.
+      Finding it is the exercise.
+    </div>
+
+    <div class="grid g2" style="margin-top:10px; gap:10px">
+      <div class="step">
+        <div class="nb">1</div>
+        <div class="stxt">
+          <div class="stitle">Reproduce it yourself first</div>
+          <div class="ssub">Run the app, follow the repro steps, and watch it fail. A fix for a bug you have never seen fail is not a fix.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb blue">2</div>
+        <div class="stxt">
+          <div class="stitle">File the issue</div>
+          <div class="ssub">Describe symptom, repro, and expected behavior: not a guess at the cause. Note the issue number it prints (e.g. <code class="ic">#12</code>).</div>
+          <div class="scode">gh issue create --title "Bug: ..." --label bug</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb gold">3</div>
+        <div class="stxt">
+          <div class="stitle">Branch</div>
+          <div class="scode">git switch -c fix/&lt;short-slug&gt;</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb green">4</div>
+        <div class="stxt">
+          <div class="stitle">Hand it to your agent</div>
+          <div class="ssub">Give it the issue, not the answer. Let it investigate, locate the failing code, explain <em>why</em> it fails, and keep the fix small.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb">5</div>
+        <div class="stxt">
+          <div class="stitle">Verify</div>
+          <div class="ssub">The fix is real only when the checks are green <em>and</em> the original repro no longer fails. If the bug had no test that would have caught it, add one.</div>
+          <div class="scode">make check &amp;&amp; make test</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb blue">6</div>
+        <div class="stxt">
+          <div class="stitle">Commit (Conventional)</div>
+          <div class="scode">git add -A &amp;&amp; git commit -m "fix: ..." -m "Closes #N"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card good" style="margin-top:8px">
+      <div class="gb-h">Then push &amp; open a PR</div>
+      <div class="gline">Continue to <strong>Task 3: Push &amp; open a pull request</strong> (page 09) to push the branch and open the PR for review.</div>
+    </div>
+  </div>
+
+  <div class="foot">1 · Fix a bug</div>
+  <div class="pgno">06 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 7 · TASK 2 — Build a feature
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">2 · Build a feature</div>
+
+  <div class="body">
+    <div class="kick gold">2 · Build a feature</div>
+    <h1 class="h1">Build a feature (your choice)</h1>
+    <p class="lead">
+      The same loop, applied to a new feature. You are <strong>free to build any
+      feature you want</strong> in the time available. Smaller and finished beats big and broken.
+      Scope it to what you can verify before the session ends.
+    </p>
+
+    <div class="card" style="margin-top:8px">
+      <div class="ck">Seed ideas: pick one, or invent your own</div>
+      <ul class="li" style="margin-top:6px">
+        <li><strong>Edit / update a note</strong>: there is create, list, delete, but no update. Add <code class="ic">PUT /notes/{id}</code> and an edit button in the UI.</li>
+        <li><strong>Filter notes by tag</strong>: tags are already extracted; add a sidebar filter that shows only notes with a chosen <code class="ic">#tag</code>.</li>
+        <li><strong>Export notes</strong>: a button / endpoint that downloads all notes as Markdown or JSON.</li>
+        <li><strong>Render note bodies as Markdown</strong>: notes are plain text today; render <code class="ic">**bold**</code>, lists, and links in the note view.</li>
+        <li><strong>Full-text search</strong>: a search box that filters notes by a substring in title or body.</li>
+      </ul>
+    </div>
+
+    <div class="grid g2" style="margin-top:10px; gap:10px">
+      <div class="step">
+        <div class="nb">1</div>
+        <div class="stxt">
+          <div class="stitle">Propose it as an issue</div>
+          <div class="ssub">Describe the feature as user-facing behavior: what it does, not how to build it.</div>
+          <div class="scode">gh issue create --title "Feature: ..." --label enhancement</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb blue">2</div>
+        <div class="stxt">
+          <div class="stitle">Branch</div>
+          <div class="scode">git switch -c feat/&lt;short-slug&gt;</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb gold">3</div>
+        <div class="stxt">
+          <div class="stitle">Have your agent design and plan first, then implement</div>
+          <div class="ssub">Don't jump to code. Propose a short design: which files change, the API/UI shape, and how we will verify it. Wait for OK, then implement test-first.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb green">4</div>
+        <div class="stxt">
+          <div class="stitle">Verify</div>
+          <div class="ssub">Same gate, plus exercise the new behavior in the browser / via <code class="ic">curl</code>. New behavior should have a test.</div>
+          <div class="scode">make check &amp;&amp; make test</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb">5</div>
+        <div class="stxt">
+          <div class="stitle">Commit (Conventional)</div>
+          <div class="scode">git add -A &amp;&amp; git commit -m "feat: ..." -m "Closes #N"</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="nb blue">6</div>
+        <div class="stxt">
+          <div class="stitle">Push &amp; open a PR</div>
+          <div class="ssub">Continue to Task 3.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:6px">
+      <span class="lbl">Heads-up</span>
+      The <strong>Azure OpenAI backends already exist</strong> in the codebase
+      (<code class="ic">LLM_BACKEND=azure</code> / <code class="ic">EMBEDDING_BACKEND=azure</code>,
+      in <code class="ic">app/llm.py</code> and <code class="ic">app/embeddings.py</code>), so
+      that is not an open feature. The Phase 4 deploy only wires env vars, no code change.
+    </div>
+  </div>
+
+  <div class="foot">2 · Build a feature</div>
+  <div class="pgno">07 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 8 · TASK 3 — Push & open a pull request
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">3 · Push &amp; open a PR</div>
+
+  <div class="body">
+    <div class="kick green">3 · Push &amp; open a PR</div>
+    <h1 class="h1">Push &amp; open a pull request</h1>
+    <p class="lead">
+      Pushing to your fork and opening a PR is how the work becomes reviewable. The
+      <code class="ic">--fill</code> flag uses your commits for the title and body; add
+      <strong>Closes #N</strong> so merging the PR closes the issue.
+    </p>
+
+    <div class="code" style="margin-top:10px">
+      <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+        <span class="dot" style="background:#FEBC2E"></span>
+        <span class="dot" style="background:#28C840"></span>
+        <span class="bt">terminal</span></div>
+<pre><span class="c-com"># Push your branch and set upstream</span>
+git push -u origin HEAD
+
+<span class="c-com"># Open a PR. --fill uses your commits for the title/body;</span>
+<span class="c-com"># add "Closes #N" so merging the PR closes the issue.</span>
+gh pr create --fill --body "Closes #N"
+
+<span class="c-com"># Watch it / open in browser</span>
+gh pr view --web</pre>
+    </div>
+
+    <div class="grid g2" style="margin-top:10px; gap:10px">
+      <div class="card">
+        <div class="ck">PR hygiene for this workshop</div>
+        <ul class="li" style="margin-top:5px">
+          <li>One branch per task (<code class="ic">fix/...</code>, <code class="ic">feat/...</code>). Don't mix a bug fix and a feature in one PR.</li>
+          <li>The PR description should let a reviewer understand <em>what changed and why</em> without reading every line.</li>
+          <li>Make CI / checks green before requesting review. If a reviewer (human or agent) leaves comments, address them on the same branch and push again. The PR updates automatically.</li>
+          <li>Merge when approved. Because of <code class="ic">Closes #N</code>, the issue closes itself on merge.</li>
+        </ul>
+      </div>
+      <div class="card acc">
+        <div class="ck">Working solo?</div>
+        <div class="cb" style="margin-top:4px">You can still review your own PR, then
+          <code class="ic">gh pr merge --squash</code>. The point is to <em>practice the
+          workflow</em>. Working solo is fine.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">3 · Push &amp; open a PR</div>
+  <div class="pgno">08 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 9 · TASK 4 — Deploy to Azure
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">4 · Deploy to Azure</div>
+
+  <div class="body">
+    <div class="kick">4 · Deploy to Azure</div>
+    <h1 class="h1">Deploy to Azure <span style="font-size:13px; color:var(--gold); font-family:'JetBrains Mono',monospace; font-weight:600; letter-spacing:.1em">(skeleton)</span></h1>
+    <p class="lead">
+      Run locally, the LLM <strong>and</strong> embeddings use <code class="ic">torch</code>
+      (<code class="ic">transformers</code> + <code class="ic">sentence-transformers</code>, a
+      ~3.5&nbsp;GB download). Great for a laptop, too heavy for a small cloud container. So the deploy uses <strong>Azure OpenAI</strong>
+      for both. This groundwork is already done: <code class="ic">app/llm.py</code> and
+      <code class="ic">app/embeddings.py</code> provide <code class="ic">AzureOpenAILLM</code>
+      and an Azure embedder, selected by <code class="ic">LLM_BACKEND=azure</code> /
+      <code class="ic">EMBEDDING_BACKEND=azure</code>. The deploy just <strong>wires environment
+      variables</strong>. No code change.
+    </p>
+
+    <div class="card" style="margin-top:8px; padding:10px 12px">
+      <div class="ck">Target architecture</div>
+      <div class="archd">
+        <div class="node">
+          <div class="nt">Browser</div>
+          <div class="ns">any device</div>
+        </div>
+        <div class="conn"><span class="cl">HTTPS</span></div>
+        <div class="node center">
+          <div class="ntop"><span class="nt">Azure Container App</span><span class="badge">comnota</span></div>
+          <div class="feat"><span>FastAPI</span><span>serves React build</span><span>SQLite · ephemeral</span></div>
+        </div>
+        <div class="conn"><span class="cl">API</span></div>
+        <div class="node openai">
+          <div class="nt">Azure OpenAI</div>
+          <div class="ns">chat + embeddings</div>
+        </div>
+      </div>
+      <ul class="li" style="margin-top:6px">
+        <li><strong>Compute:</strong> Azure Container Apps (scale-to-zero keeps it cheap; can use App Service for Containers instead).</li>
+        <li><strong>Inference:</strong> Azure OpenAI resource + a model deployment.</li>
+        <li><strong>Frontend:</strong> built to static files by <code class="ic">bun run build</code> and served by the API (single container, single URL), or split to Azure Static Web Apps later.</li>
+        <li><strong>Data:</strong> SQLite on the container is ephemeral (fine for a demo). Swap to Azure Database for PostgreSQL if persistence across restarts matters.</li>
+      </ul>
+    </div>
+
+    <div class="callout" style="margin-top:6px">
+      <span class="lbl">Step plan: to be made precise during the live deploy</span>
+      <strong>A.</strong> Configure the backends (already coded). Set
+      <code class="ic">LLM_BACKEND=azure</code>, <code class="ic">EMBEDDING_BACKEND=azure</code>,
+      and the <code class="ic">AZURE_OPENAI_*</code> env vars. &nbsp;
+      <strong>B.</strong> Provision Azure resources. <code class="ic">az login</code>, then
+      create: resource group → Azure OpenAI resource + model deployment → Azure Container
+      Registry → Container Apps environment. &nbsp;
+      <strong>C.</strong> Containerize. Write a <code class="ic">Dockerfile</code> for the API
+      that also bundles the built web static and sets <code class="ic">WEB_DIST_DIR</code> so
+      the API serves it at <code class="ic">/</code>. &nbsp;
+      <strong>D.</strong> Build, push, deploy. Build the image, push to ACR, create the
+      Container App, wire env vars and secrets. &nbsp;
+      <strong>E.</strong> Verify live. Hit the public URL: health check, create a note, ask a
+      question, get a real answer from Azure OpenAI.
+    </div>
+  </div>
+
+  <div class="foot">4 · Deploy to Azure</div>
+  <div class="pgno">09 / 10</div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE 10 · REFERENCE
+     ════════════════════════════════════════════════════════════ -->
+<section class="page">
+  <div class="brand"><span class="dot"></span>comnota · workshop guide</div>
+  <div class="section-tag">Reference</div>
+
+  <div class="body">
+    <div class="kick">Reference</div>
+    <h1 class="h1">Cheat sheet</h1>
+    <p class="lead">Conventional Commits, handy commands, and environment variables. Your quick reference for the session.</p>
+
+    <div class="grid g2" style="margin-top:10px; gap:10px">
+      <div>
+        <div class="ck" style="font-family:'JetBrains Mono',monospace; font-size:9.5px;
+             letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; margin-bottom:4px">
+          Conventional Commits
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Type</th><th>Use for</th></tr></thead>
+          <tbody>
+            <tr><td>fix</td><td class="k">A bug fix</td></tr>
+            <tr><td>feat</td><td class="k">A new feature</td></tr>
+            <tr><td>docs</td><td class="k">Documentation only</td></tr>
+            <tr><td>refactor</td><td class="k">Code change that neither fixes a bug nor adds a feature</td></tr>
+            <tr><td>test</td><td class="k">Adding or fixing tests</td></tr>
+            <tr><td>chore</td><td class="k">Tooling, deps, config</td></tr>
+          </tbody>
+        </table>
+        <div class="code" style="margin-top:6px">
+          <div class="bar"><span class="dot" style="background:#FF5F57"></span>
+            <span class="dot" style="background:#FEBC2E"></span>
+            <span class="dot" style="background:#28C840"></span>
+            <span class="bt">format</span></div>
+<pre>type(optional-scope): summary   <span class="c-com"># imperative, lowercase, ≤ ~50 chars</span>
+
+Closes #N                        <span class="c-com"># also: Fixes, Resolves</span></pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="ck" style="font-family:'JetBrains Mono',monospace; font-size:9.5px;
+             letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; margin-bottom:4px">
+          Handy commands
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Command</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td>make start</td><td class="k">Set up once (downloads models) + run with the REAL local model</td></tr>
+            <tr><td>make dev</td><td class="k">Run API (:8000) + web (:5173)</td></tr>
+            <tr><td>make api / make web</td><td class="k">Run one side only</td></tr>
+            <tr><td>make check</td><td class="k">Lint + format-check + typecheck (no tests)</td></tr>
+            <tr><td>make test</td><td class="k">Backend tests (pytest, <code class="ic">FAKE_LLM</code> forced)</td></tr>
+            <tr><td>make clean</td><td class="k">Wipe venv, node_modules, dist, SQLite db</td></tr>
+            <tr><td>gh issue create / view N</td><td class="k">Create / read an issue</td></tr>
+            <tr><td>gh pr create --fill / view --web</td><td class="k">Open / view a PR</td></tr>
+            <tr><td>git switch -c &lt;branch&gt;</td><td class="k">Create and switch to a branch</td></tr>
+          </tbody>
+        </table>
+
+        <div class="ck" style="font-family:'JetBrains Mono',monospace; font-size:9.5px;
+             letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; margin-top:10px; margin-bottom:4px">
+          Environment variables
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>FAKE_LLM</td><td>0</td><td class="k"><code class="ic">1</code> → deterministic stub, no model loaded</td></tr>
+            <tr><td>SKIP_MODEL_DOWNLOAD</td><td>0</td><td class="k"><code class="ic">1</code> → skip the warm-up download</td></tr>
+            <tr><td>LLM_MODEL_ID</td><td>Qwen/Qwen2.5-1.5B-Instruct</td><td class="k">Override the local chat model</td></tr>
+            <tr><td>EMBEDDING_MODEL_ID</td><td>paraphrase-multilingual-MiniLM-L12-v2</td><td class="k">Override the embedding model</td></tr>
+            <tr><td>PORT</td><td>8000</td><td class="k">API port</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px">
+      <div class="ck">Project source</div>
+      <div class="cb" style="margin-top:3px">
+        This guide mirrors the workshop step-by-step in
+        <code class="ic">docs/README.md</code> of the project (Agentic Development Workshop). For
+        backend details, API surface and curl examples, see
+        <code class="ic">apps/api/README.md</code>. For the project overview and troubleshooting,
+        see the root <code class="ic">README.md</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Reference</div>
+  <div class="pgno">10 / 10</div>
+</section>
+
+</body>
+</html>
