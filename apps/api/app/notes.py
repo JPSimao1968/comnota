@@ -34,7 +34,7 @@ def create_note(title: str, body: str) -> dict:
 def list_notes() -> list[dict]:
     """Return all notes, newest first."""
     with db.get_connection() as conn:
-        rows = conn.execute("SELECT * FROM notes ORDER BY created_at DESC").fetchall()
+        rows = conn.execute("SELECT * FROM notes ORDER BY created_at ASC").fetchall()
     return [_row_to_dict(r) for r in rows]
 
 
