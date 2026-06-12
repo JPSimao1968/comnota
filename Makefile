@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help api web dev setup clean doctor lint format typecheck check test
+.PHONY: help api web dev start setup clean doctor lint format typecheck check test
 
 help: ## Show this help message
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -33,6 +33,9 @@ dev: ## Start API on :8000, wait for healthz, then start web on :5173
 		done; \
 		echo "Starting web on :5173..."; \
 		cd apps/web && bun run dev'
+
+start: ## Easiest path — set up once (downloads models), then run with REAL local models
+start: setup dev
 
 setup: ## Run doctor, install Python + bun deps, warm both models
 setup: doctor
